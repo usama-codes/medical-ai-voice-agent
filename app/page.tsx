@@ -16,7 +16,7 @@ const features = [
   {
     icon: Mic,
     title: "Talk or type",
-    text: "Speak naturally and hear the reply, using your browser's own speech features. Typing works everywhere.",
+    text: "Speak and hear the reply read back to you, or type instead.",
   },
   {
     icon: Stethoscope,
@@ -74,6 +74,9 @@ export default function Home() {
           </Button>
           <p className="mt-3 text-sm text-muted-foreground">
             {SESSIONS_PER_DAY} consultations a day, {TURNS_PER_SESSION} messages each.
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Everything runs on free services, so replies and summaries can sometimes be slow.
           </p>
         </section>
 

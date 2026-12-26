@@ -27,14 +27,16 @@ export default function Consult() {
   const handsFree = useRef(false);
   const voiceRef = useRef(true);
   const end = useRef<HTMLDivElement>(null);
-  const speech = useSpeech(send, (message) => {
+  const [voiceInput, setVoiceInput] = useState(false);
+  const speech = useSpeech(id, send, (message) => {
     handsFree.current = false;
     toast.error(message);
   });
 
   useEffect(() => {
-    api<Consultation>(`/api/sessions/${id}`)
+    api<Consultation & { voiceInput: boolean }>(`/api/sessions/${id}`)
       .then((data) => {
+        setVoiceInput(data.voiceInput);
         setConsultation(data);
         setTurns(data.conversation);
       })
@@ -43,7 +45,7 @@ export default function Consult() {
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
-  }, [turns, speech.interim, sendError]);
+  }, [turns, speech.transcribing, sendError]);
 
   async function send(text: string) {
     const message = text.trim();
@@ -72,9 +74,11 @@ export default function Consult() {
   }
 
   function toggleMic() {
-    handsFree.current = !speech.listening;
-    if (speech.listening) speech.stop();
-    else speech.listen();
+    if (speech.listening) speech.finishPhrase();
+    else {
+      handsFree.current = true;
+      speech.listen();
+    }
   }
 
   function toggleVoice() {
@@ -148,6 +152,9 @@ export default function Consult() {
         This is an AI, not a doctor. Do not share names or other identifying details. In an emergency,
         call your local emergency number.
       </p>
+      <p className="text-sm text-muted-foreground">
+        MediAssist runs entirely on free services, so replies and summaries can sometimes be slow.
+      </p>
 
       <div role="log" aria-live="polite" className="flex min-h-64 flex-col gap-3">
         {turns.length === 0 && (
@@ -163,7 +170,11 @@ export default function Consult() {
             {turn.text}
           </p>
         ))}
-        {speech.interim && <p className="self-end italic text-muted-foreground">{speech.interim}</p>}
+        {(speech.listening || speech.transcribing) && (
+          <p className="self-end text-sm italic text-muted-foreground">
+            {speech.listening ? "Listening… pause when you are done" : "Writing down what you said…"}
+          </p>
+        )}
         {sending && <Loader2 className="size-5 animate-spin" aria-label="Waiting for a reply" />}
         {sendError && (
           <p role="alert" className="text-sm font-medium text-destructive">
@@ -186,14 +197,14 @@ export default function Consult() {
               send(draft);
             }}
           >
-            {speech.supported && (
+            {voiceInput && speech.supported && (
               <Button
                 type="button"
                 size="icon"
                 variant={speech.listening ? "destructive" : "outline"}
                 onClick={toggleMic}
-                disabled={sending || ending}
-                aria-label={speech.listening ? "Stop listening" : "Speak"}
+                disabled={sending || ending || speech.transcribing}
+                aria-label={speech.listening ? "Send what I said" : "Speak"}
               >
                 {speech.listening ? <MicOff /> : <Mic />}
               </Button>
@@ -210,9 +221,9 @@ export default function Consult() {
               <Send />
             </Button>
           </form>
-          {!speech.supported && (
+          {!(voiceInput && speech.supported) && (
             <p className="text-sm text-muted-foreground">
-              Voice input is not available in this browser. Chrome, Edge and Safari support it.
+              Voice input is not available right now. Typing works as usual.
             </p>
           )}
           <Button variant="secondary" onClick={finish} disabled={!used || sending || ending}>

@@ -4,8 +4,11 @@ export type ChatMessage = { role: "system" | "user" | "assistant"; content: stri
 
 const DEFAULT_MODELS = "nvidia/nemotron-3.5-lightning:free,google/gemma-4-31b-it:free,openrouter/free";
 
-// Three attempts have to fit inside the calling route's maxDuration.
+// Every attempt has to fit inside the calling route's maxDuration.
 const CHAT_TIMEOUT_MS = 18_000;
+
+// Groq counts its free limits per model, so each extra model adds headroom.
+const GROQ_MODELS = ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"];
 
 /** Only models that OpenRouter does not charge for are ever sent. */
 export function freeModels(list = process.env.LLM_MODELS || DEFAULT_MODELS) {
@@ -25,22 +28,35 @@ export class LlmError extends Error {
   }
 }
 
-async function attempt(model: string, messages: ChatMessage[], maxTokens: number, timeoutMs: number) {
+type Target = { url: string; key: string | undefined; model: string; extra: object };
+
+/** Groq first when it is configured, because it is much faster, then OpenRouter. */
+export function targets(): Target[] {
+  const groq = process.env.GROQ_API_KEY
+    ? GROQ_MODELS.map((model) => ({
+        url: "https://api.groq.com/openai/v1/chat/completions",
+        key: process.env.GROQ_API_KEY,
+        model,
+        extra: { reasoning_effort: model.startsWith("qwen/") ? "none" : "low" },
+      }))
+    : [];
+  const openRouter = freeModels().map((model) => ({
+    url: "https://openrouter.ai/api/v1/chat/completions",
+    key: process.env.OPEN_ROUTER_API_KEY,
+    model,
+    extra: { reasoning: { effort: "low" } },
+  }));
+  return [...groq, ...openRouter];
+}
+
+async function attempt(target: Target, messages: ChatMessage[], maxTokens: number, timeoutMs: number) {
   let response: Response;
   let data;
   try {
-    response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    response = await fetch(target.url, {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.OPEN_ROUTER_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        messages,
-        max_tokens: maxTokens,
-        reasoning: { effort: "low" },
-      }),
+      headers: { Authorization: `Bearer ${target.key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: target.model, messages, max_tokens: maxTokens, ...target.extra }),
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) {
@@ -67,9 +83,12 @@ export async function complete<T = string>(
   { timeoutMs = CHAT_TIMEOUT_MS, parse = (text: string) => text as T } = {}
 ): Promise<T> {
   let failure = new LlmError("No model configured", 500);
-  for (const model of freeModels()) {
+  const rejectedKeys = new Set<string | undefined>();
+  for (const target of targets()) {
+    // A rejected key fails the same way for every model behind it.
+    if (rejectedKeys.has(target.key)) continue;
     try {
-      const text = await attempt(model, messages, maxTokens, timeoutMs);
+      const text = await attempt(target, messages, maxTokens, timeoutMs);
       try {
         return parse(text);
       } catch (error) {
@@ -77,9 +96,8 @@ export async function complete<T = string>(
       }
     } catch (error) {
       failure = error as LlmError;
-      console.error("LLM attempt failed", model, failure.message.slice(0, 500));
-      // A rejected key fails the same way for every model.
-      if (failure.status === 401) break;
+      console.error("LLM attempt failed", target.model, failure.message.slice(0, 500));
+      if (failure.status === 401) rejectedKeys.add(target.key);
     }
   }
   throw failure;

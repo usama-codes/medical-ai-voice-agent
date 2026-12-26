@@ -12,15 +12,15 @@ export const metadata: Metadata = {
 const sections = [
   [
     "What is stored",
-    "Your name and email from sign-in, the note you write before a consultation, the text of the conversation and its summary. Audio is never recorded or stored by MediAssist.",
+    "Your name and email from sign-in, the note you write before a consultation, the text of the conversation and its summary. Voice recordings are sent for transcription and are not stored by MediAssist.",
   ],
   [
     "Who processes it",
-    "Clerk handles sign-in, Neon hosts the database and Vercel hosts the site. Your messages are sent to AI models through OpenRouter. Free models may log what they receive or use it for training, so do not include your name, address or anything else that identifies you.",
+    "Clerk handles sign-in, Neon hosts the database and Vercel hosts the site. Your messages are sent to AI models through Groq or OpenRouter. Free services may log what they receive or use it for training, so do not include your name, address or anything else that identifies you.",
   ],
   [
     "Voice",
-    "Speech recognition is provided by your browser. Some browsers, including Chrome, send the audio to their maker's servers to transcribe it. Type instead if you would rather not.",
+    "When you use the microphone, the recording is sent to Groq to be turned into text. Replies are read aloud by your browser. Type instead if you would rather not send audio.",
   ],
   [
     "Deleting your data",

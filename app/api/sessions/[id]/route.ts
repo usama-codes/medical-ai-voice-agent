@@ -11,7 +11,11 @@ export async function GET(_request: NextRequest, { params }: Context) {
     if (!owner) return fail(401, "Please sign in.");
 
     const row = await findSession((await params).id, owner.email);
-    return row ? NextResponse.json(toConsultation(row)) : fail(404, "Consultation not found.");
+    if (!row) return fail(404, "Consultation not found.");
+    return NextResponse.json({
+      ...toConsultation(row),
+      voiceInput: Boolean(process.env.GROQ_API_KEY),
+    });
   } catch (error) {
     return failFrom(error);
   }

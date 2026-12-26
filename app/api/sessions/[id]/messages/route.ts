@@ -8,7 +8,7 @@ import { complete } from "@/lib/llm";
 import { EMERGENCY_REPLY, looksLikeEmergency } from "@/lib/safety";
 import { fail, failFrom, findSession, getOwner, ownedBy } from "@/lib/server";
 
-export const maxDuration = 60;
+export const maxDuration = 150;
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

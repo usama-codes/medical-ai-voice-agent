@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseReport, toTurns } from "@/lib/consultation";
 import { suggestDoctors } from "@/lib/doctors";
 import { sessionsInLastDay } from "@/lib/limits";
-import { complete, freeModels } from "@/lib/llm";
+import { complete, freeModels, targets } from "@/lib/llm";
 import { looksLikeEmergency } from "@/lib/safety";
 
 describe("free models", () => {
@@ -16,6 +16,18 @@ describe("free models", () => {
     const models = freeModels("openai/gpt-4");
     expect(models.length).toBeGreaterThan(0);
     expect(models.every((model) => model.endsWith(":free") || model === "openrouter/free")).toBe(true);
+  });
+});
+
+describe("providers", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("uses Groq first only when its key is set", () => {
+    vi.stubEnv("GROQ_API_KEY", "");
+    expect(targets().every((target) => target.url.includes("openrouter"))).toBe(true);
+    vi.stubEnv("GROQ_API_KEY", "key");
+    expect(targets()[0].url).toContain("api.groq.com");
+    expect(targets().at(-1)?.url).toContain("openrouter");
   });
 });
 

@@ -6,7 +6,7 @@ import { complete } from "@/lib/llm";
 import { fail, failFrom, findSession, getOwner, ownedBy, toConsultation } from "@/lib/server";
 
 // Writing the whole summary takes far longer than a chat reply.
-export const maxDuration = 180;
+export const maxDuration = 300;
 
 export async function POST(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -24,7 +24,7 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
 
     const { specialist } = toConsultation(row);
     const report = await complete(reportPrompt(specialist, row.notes ?? "", turns), 2000, {
-      timeoutMs: 55_000,
+      timeoutMs: 45_000,
       parse: parseReport,
     });
     await db.update(SessionChatTable).set({ report }).where(ownedBy(id, owner.email));

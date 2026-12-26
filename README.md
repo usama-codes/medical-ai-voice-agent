@@ -10,7 +10,7 @@ written summary to take to a real doctor.
 
 ## What it does
 
-- Voice conversations using the browser's speech recognition and speech synthesis, with typing as a fallback
+- Voice conversations (Whisper transcription, browser speech synthesis), with typing as a fallback
 - Ten specialist styles, suggested from your description
 - A structured summary at the end of each consultation, which you can print or delete
 - Urgent warning signs are answered with advice to get emergency help
@@ -20,15 +20,17 @@ written summary to take to a real doctor.
 
 | Part | Service |
 |---|---|
-| Voice | Web Speech API, built into the browser |
-| AI | OpenRouter free models only (paid model names are ignored) |
+| Voice in | Whisper on Groq free tier |
+| Voice out | Speech synthesis built into the browser |
+| AI | Groq free tier first, then OpenRouter free models |
 | Sign-in | Clerk free tier |
 | Database | Neon free tier |
 | Hosting | Vercel Hobby (non-commercial use) |
 
-OpenRouter limits how many free requests an account can make each day, so under heavy use the app
-asks people to try again later rather than falling back to a paid model. Free models may log or train
-on what they receive; the app tells users this.
+Both services limit how many free requests an account can make each day, and free models can be slow.
+Under heavy use the app asks people to try again later. It never needs a paid plan: keep the Groq
+account on the free tier. Free services may log what they receive; the app tells users this.
+Without `GROQ_API_KEY`, text chat still works through OpenRouter and the microphone is hidden.
 
 ## Run it
 
