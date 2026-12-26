@@ -47,11 +47,11 @@ export default function IntakeForm({
 
       <fieldset className="mt-4">
         <legend className="font-semibold">Choose a specialist</legend>
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-5">
           {DOCTORS.map((doctor) => (
             <label
               key={doctor.id}
-              className="flex cursor-pointer items-center gap-3 rounded-lg border p-3 hover:border-primary has-checked:border-primary has-checked:bg-secondary has-focus-visible:outline-2 has-focus-visible:outline-ring"
+              className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border px-2 py-4 text-center hover:border-primary has-checked:border-primary has-checked:bg-secondary/40 has-checked:ring-1 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-ring"
             >
               <input
                 type="radio"
@@ -64,7 +64,7 @@ export default function IntakeForm({
                 }}
               />
               <SpecialtyIcon specialist={doctor.specialist} />
-              <span className="leading-tight">
+              <span className="leading-snug">
                 <span className="block font-bold">{doctor.specialist}</span>
                 <span className="text-sm text-muted-foreground">
                   {suggested?.id === doctor.id ? "Suggested for you" : doctor.description}

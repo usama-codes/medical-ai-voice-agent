@@ -78,8 +78,8 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 6px);
-  --font-sans: "Noto Sans Variable", system-ui, sans-serif;
-  --font-display: "Figtree Variable", system-ui, sans-serif;
+  --font-sans: "Source Sans 3 Variable", system-ui, sans-serif;
+  --font-display: "Source Serif 4 Variable", Georgia, serif;
 }
 
 @layer base {
@@ -88,6 +88,9 @@
   }
   html {
     scroll-behavior: smooth;
+  }
+  html {
+    font-size: 106.25%;
   }
   body {
     @apply bg-background text-foreground font-sans;

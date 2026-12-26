@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ThemeProvider } from "next-themes";
-import "@fontsource-variable/figtree";
-import "@fontsource-variable/noto-sans";
+import "@fontsource-variable/source-serif-4";
+import "@fontsource-variable/source-sans-3";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";

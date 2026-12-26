@@ -58,7 +58,7 @@ export default function Home() {
         <section className="border-b bg-surface">
           <div className="mx-auto max-w-6xl px-5 py-10">
             <div className="mx-auto mb-8 max-w-2xl text-center">
-              <h1 className="text-4xl font-bold tracking-tight md:text-[2.75rem] md:leading-tight">
+              <h1 className="text-4xl font-semibold tracking-tight md:text-[2.75rem] md:leading-tight">
                 Be ready for your doctor&rsquo;s appointment
               </h1>
               <p className="mt-3 text-lg text-muted-foreground">
@@ -71,13 +71,20 @@ export default function Home() {
         </section>
 
         <section id="how-it-works" className="mx-auto max-w-6xl px-5 py-16">
-          <h2 className="text-3xl font-bold">How it works</h2>
-          <ol className="mt-8 grid gap-8 md:grid-cols-3">
-            {steps.map(([Icon, title, text]) => (
-              <li key={title} className="border-t-2 border-primary pt-5">
-                <Icon className="size-6 text-primary" aria-hidden="true" />
-                <h3 className="mt-3 text-lg font-bold">{title}</h3>
-                <p className="mt-1 text-muted-foreground">{text}</p>
+          <h2 className="text-3xl font-semibold">How it works</h2>
+          <ol className="mt-8 grid gap-5 md:grid-cols-3">
+            {steps.map(([Icon, title, text], index) => (
+              <li key={title} className="rounded-2xl border bg-card p-6">
+                <div className="flex items-center justify-between">
+                  <span className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                    <Icon className="size-6" aria-hidden="true" />
+                  </span>
+                  <span aria-hidden="true" className="font-display text-5xl text-primary/25">
+                    {index + 1}
+                  </span>
+                </div>
+                <h3 className="mt-5 text-xl font-semibold">{title}</h3>
+                <p className="mt-2 text-muted-foreground">{text}</p>
               </li>
             ))}
           </ol>
@@ -86,34 +93,37 @@ export default function Home() {
         <section className="bg-surface">
           <div className="mx-auto grid max-w-6xl items-start gap-10 px-5 py-16 lg:grid-cols-[1fr_2fr]">
             <div>
-              <h2 className="text-3xl font-bold">What your doctor sees</h2>
+              <h2 className="text-3xl font-semibold">What your doctor sees</h2>
               <p className="mt-3 text-muted-foreground">
                 A short summary in plain language. It records what you said and does not diagnose.
               </p>
             </div>
-            <figure className="rounded-2xl border bg-card p-6">
-              <figcaption className="mb-4 flex items-baseline justify-between gap-3">
-                <span className="font-display text-xl font-bold">Visit summary</span>
-                <span className="text-sm text-muted-foreground">Example</span>
+            <figure className="overflow-hidden rounded-2xl border bg-card">
+              <figcaption className="flex items-baseline justify-between gap-3 bg-deep px-6 py-4 text-white">
+                <span className="font-display text-xl font-semibold">Visit summary</span>
+                <span className="text-sm text-white/75">Example</span>
               </figcaption>
-              <NoteFields report={example} />
+              <div className="px-6 py-2 [&>dl]:border-y-0">
+                <NoteFields report={example} />
+              </div>
             </figure>
           </div>
         </section>
 
         <section id="specialists" className="mx-auto max-w-6xl px-5 py-16">
-          <h2 className="text-3xl font-bold">Specialists</h2>
+          <h2 className="text-3xl font-semibold">Specialists</h2>
           <p className="mt-2 text-muted-foreground">
             Each is an AI that asks the questions suited to its area.
           </p>
-          <ul className="mt-8 grid gap-x-10 md:grid-cols-2">
+          <ul className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-5">
             {DOCTORS.map((doctor) => (
-              <li key={doctor.id} className="flex items-center gap-4 border-t py-4">
+              <li
+                key={doctor.id}
+                className="flex flex-col items-center rounded-2xl border bg-card px-3 py-6 text-center"
+              >
                 <SpecialtyIcon specialist={doctor.specialist} />
-                <div>
-                  <h3 className="font-bold">{doctor.specialist}</h3>
-                  <p className="text-sm text-muted-foreground">{doctor.description}</p>
-                </div>
+                <h3 className="mt-3 font-semibold leading-snug">{doctor.specialist}</h3>
+                <p className="mt-1 text-sm leading-snug text-muted-foreground">{doctor.description}</p>
               </li>
             ))}
           </ul>
@@ -121,7 +131,7 @@ export default function Home() {
 
         <section id="questions" className="border-t">
           <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 lg:grid-cols-[1fr_2fr]">
-            <h2 className="text-3xl font-bold">Common questions</h2>
+            <h2 className="text-3xl font-semibold">Common questions</h2>
             <div className="divide-y border-y">
               {questions.map(([question, answer]) => (
                 <details key={question} className="py-4">
@@ -135,7 +145,7 @@ export default function Home() {
 
         <section className="bg-deep text-white">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-10">
-            <h2 className="text-2xl font-bold">Have an appointment coming up?</h2>
+            <h2 className="text-2xl font-semibold">Have an appointment coming up?</h2>
             <Button asChild size="lg" className="border-white bg-white text-[#0b3a3e] hover:bg-white/90">
               <Link href="#symptom-checker">Start with the body map</Link>
             </Button>
