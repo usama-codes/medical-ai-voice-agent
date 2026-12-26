@@ -1,238 +1,112 @@
-"use client";
-
-import { motion } from "motion/react";
-import { UserButton, useUser } from "@clerk/nextjs";
-import { Button } from "@/components/ui/button";
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { FileText, Mic, ShieldAlert, Stethoscope } from "lucide-react";
 import Logo from "@/components/Logo";
-import dynamic from "next/dynamic";
+import SiteFooter from "@/components/SiteFooter";
+import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { DOCTORS } from "@/lib/doctors";
+import { SESSIONS_PER_DAY, TURNS_PER_SESSION } from "@/lib/limits";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
-// Lazy load the FeaturesBentoGrid component
-const FeaturesBentoGrid = dynamic(
-  () =>
-    import("./_components/FeaturesBentoGrid").then((mod) => ({
-      default: mod.FeaturesBentoGrid,
-    })),
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const features = [
   {
-    loading: () => (
-      <div className="flex items-center justify-center py-20">
-        <div className="animate-pulse text-muted-foreground">
-          Loading features...
-        </div>
-      </div>
-    ),
-    ssr: false,
-  }
-);
+    icon: Mic,
+    title: "Talk or type",
+    text: "Speak naturally and hear the reply, using your browser's own speech features. Typing works everywhere.",
+  },
+  {
+    icon: Stethoscope,
+    title: "Ten specialist styles",
+    text: "Describe the problem and get a suggested specialist, from skin and teeth to sleep and stress.",
+  },
+  {
+    icon: FileText,
+    title: "A summary for your doctor",
+    text: "Each conversation ends with symptoms, duration and next steps you can print or delete.",
+  },
+  {
+    icon: ShieldAlert,
+    title: "Careful by design",
+    text: "No prescriptions or diagnoses, and urgent warning signs are answered with advice to get emergency help.",
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: SITE_NAME,
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  applicationCategory: "HealthApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
 
 export default function Home() {
-  const { user } = useUser();
-  const router = useRouter();
-
-  const handleGetStarted = () => {
-    if (user) {
-      router.push("/dashboard");
-    } else {
-      router.push("/sign-in");
-    }
-  };
-
   return (
-    <div className="relative mx-auto my-10 flex flex-col items-center justify-center">
-      <Navbar />
-      <div
-        className="absolute inset-y-0 left-0 h-full w-px bg-gradient-to-b from-transparent via-primary/30 to-transparent"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute inset-y-0 right-0 h-full w-px bg-gradient-to-b from-transparent via-primary/30 to-transparent"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute inset-x-0 bottom-0 h-px w-full bg-gradient-to-r from-transparent via-primary/30 to-transparent"
-        aria-hidden="true"
-      />
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <header className="flex items-center justify-between border-b px-6 py-4">
+        <Logo />
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <Button asChild>
+            <Link href="/dashboard" prefetch={false}>Open app</Link>
+          </Button>
+        </div>
+      </header>
 
-      <main className="px-4 py-10 md:py-20">
-        <h1 className="relative z-10 mx-auto max-w-4xl text-center text-2xl font-bold text-slate-800 md:text-4xl lg:text-7xl dark:text-slate-100">
-          {"Revolutionize Patient Care with AI-Powered Medical Solutions."
-            .split(" ")
-            .map((word, index) => (
-              <motion.span
-                key={index}
-                initial={{ opacity: 0, filter: "blur(4px)", y: 10 }}
-                animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                transition={{
-                  duration: 0.3,
-                  delay: index * 0.1,
-                  ease: "easeInOut",
-                }}
-                className="mr-2 inline-block"
-              >
-                {word}
-              </motion.span>
-            ))}
-        </h1>
-        <motion.p
-          initial={{
-            opacity: 0,
-          }}
-          animate={{
-            opacity: 1,
-          }}
-          transition={{
-            duration: 0.3,
-            delay: 0.8,
-          }}
-          className="relative z-10 mx-auto max-w-xl py-6 text-center text-base md:text-lg font-normal text-neutral-700 dark:text-neutral-300"
-        >
-          Deliver instant, accurate medical assistance through natural voice
-          conversations. Automate appointment scheduling, symptom triage and
-          follow-up care 24/7
-        </motion.p>
-        <motion.div
-          initial={{
-            opacity: 0,
-          }}
-          animate={{
-            opacity: 1,
-          }}
-          transition={{
-            duration: 0.3,
-            delay: 1,
-          }}
-          className="relative z-10 mt-8 flex flex-wrap items-center justify-center gap-4"
-        >
-          <button
-            onClick={handleGetStarted}
-            className="w-60 transform rounded-xl bg-primary px-8 py-3.5 font-semibold text-primary-foreground shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:bg-primary/90 focus:outline-none focus:ring-4 focus:ring-primary/50 active:translate-y-0"
-            aria-label={
-              user ? "Go to dashboard" : "Get started with MediAssist"
-            }
-          >
-            {user ? "Go to Dashboard" : "Get Started"}
-          </button>
-        </motion.div>
-        <motion.div
-          initial={{
-            opacity: 0,
-            y: 10,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          transition={{
-            duration: 0.3,
-            delay: 1.2,
-          }}
-          className="relative z-10 mt-20 rounded-3xl border border-border bg-card p-4 shadow-2xl"
-        >
-          <div className="w-full overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-primary/5 to-primary/10">
-            <div className="aspect-[16/9] flex items-center justify-center p-8">
-              <div className="text-center space-y-6">
-                <div className="flex justify-center">
-                  <svg
-                    className="w-32 h-32 text-primary"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2Z"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    />
-                    <path
-                      d="M12 8V12L15 15"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-                    <circle
-                      cx="12"
-                      cy="12"
-                      r="3"
-                      fill="currentColor"
-                      opacity="0.2"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="text-2xl font-bold text-foreground mb-2">
-                    AI-Powered Healthcare
-                  </h3>
-                  <p className="text-muted-foreground max-w-md mx-auto">
-                    Experience the future of medical consultations with our
-                    intelligent voice-enabled AI specialists
-                  </p>
-                </div>
-                <div className="flex justify-center gap-8 pt-4">
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-primary">24/7</div>
-                    <div className="text-sm text-muted-foreground">
-                      Available
-                    </div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-primary">10+</div>
-                    <div className="text-sm text-muted-foreground">
-                      Specialists
-                    </div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-primary">
-                      Instant
-                    </div>
-                    <div className="text-sm text-muted-foreground">
-                      Response
-                    </div>
-                  </div>
-                </div>
-              </div>
+      <main className="mx-auto max-w-5xl px-6">
+        <section className="py-20 text-center">
+          <h1 className="text-4xl font-bold tracking-tight md:text-6xl">
+            Talk through your symptoms with an AI health assistant
+          </h1>
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
+            MediAssist asks the questions, gives general guidance and writes up the conversation, so
+            you arrive at your appointment prepared. It is free, and it is not a doctor.
+          </p>
+          <Button asChild size="lg" className="mt-8">
+            <Link href="/dashboard" prefetch={false}>Start a free consultation</Link>
+          </Button>
+          <p className="mt-3 text-sm text-muted-foreground">
+            {SESSIONS_PER_DAY} consultations a day, {TURNS_PER_SESSION} messages each.
+          </p>
+        </section>
+
+        <section aria-label="What it does" className="grid gap-4 pb-16 sm:grid-cols-2">
+          {features.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="rounded-2xl border bg-card p-6">
+              <Icon className="size-6 text-primary" aria-hidden="true" />
+              <h2 className="mt-3 text-lg font-semibold">{title}</h2>
+              <p className="mt-1 text-muted-foreground">{text}</p>
             </div>
-          </div>
-        </motion.div>
+          ))}
+        </section>
+
+        <section className="pb-20">
+          <h2 className="text-2xl font-bold">Specialists</h2>
+          <ul className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-5">
+            {DOCTORS.map((doctor) => (
+              <li key={doctor.id} className="rounded-2xl border bg-card p-4 text-center">
+                <Image
+                  src={doctor.image}
+                  alt=""
+                  width={96}
+                  height={96}
+                  className="mx-auto size-24 rounded-full object-cover"
+                />
+                <h3 className="mt-3 font-semibold">{doctor.specialist}</h3>
+                <p className="mt-1 text-xs text-muted-foreground">{doctor.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
-      <FeaturesBentoGrid />
-    </div>
+      <SiteFooter />
+    </>
   );
 }
-
-const Navbar = () => {
-  const { user } = useUser();
-  const router = useRouter();
-
-  const handleDashboardClick = () => {
-    router.push("/dashboard");
-  };
-
-  return (
-    <nav
-      className="flex w-full items-center justify-between border-t border-b border-border bg-card/50 backdrop-blur-sm px-6 py-4 sticky top-0 z-50"
-      role="navigation"
-      aria-label="Main navigation"
-    >
-      <Logo textSize="lg" />
-      {!user ? (
-        <Link href="/sign-in" aria-label="Login to your account">
-          <button className="w-24 md:w-32 transform rounded-xl bg-primary px-6 py-2.5 font-semibold text-primary-foreground shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:bg-primary/90 focus:outline-none focus:ring-4 focus:ring-primary/50">
-            Login
-          </button>
-        </Link>
-      ) : (
-        <div className="flex gap-5 items-center">
-          <Button
-            onClick={handleDashboardClick}
-            className="shadow-md hover:shadow-lg"
-            aria-label="Go to dashboard"
-          >
-            Dashboard
-          </Button>
-          <UserButton />
-        </div>
-      )}
-    </nav>
-  );
-};

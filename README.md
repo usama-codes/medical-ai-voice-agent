@@ -1,82 +1,50 @@
 # MediAssist
 
-MediAssist is an AI-powered medical voice agent built with Next.js. It helps users start guided voice consultations with specialist medical agents, capture conversation history, and generate structured consultation reports.
+A free AI health assistant. Talk or type through your symptoms with an AI "specialist" and get a
+written summary to take to a real doctor.
 
-## Features
+**Live:** https://medical-ai-voice-agent-sable.vercel.app
 
-- Voice-based medical consultations powered by Vapi
-- AI-driven specialist selection based on user symptoms
-- Clerk authentication and protected dashboard access
-- Session history and consultation tracking
-- Automated medical report generation using OpenAI
-- Responsive UI with a medical-themed design system
-- Database persistence with Drizzle ORM and Neon/Postgres
+> MediAssist is an educational project. It is not a medical device or a doctor, and it does not
+> diagnose or treat anything.
 
-## Tech Stack
+## What it does
 
-- **Framework:** Next.js 15, React 19, TypeScript
-- **Styling:** Tailwind CSS, shadcn/ui, Radix UI
-- **Auth:** Clerk
-- **Voice AI:** Vapi
-- **LLM:** OpenAI
-- **Database:** Drizzle ORM + Neon/Postgres
-- **Utilities:** Axios, Sonner, Moment, Lucide Icons
+- Voice conversations using the browser's speech recognition and speech synthesis, with typing as a fallback
+- Ten specialist styles, suggested from your description
+- A structured summary at the end of each consultation, which you can print or delete
+- Urgent warning signs are answered with advice to get emergency help
+- Daily limits per user so it stays within free tiers
 
-## How It Works
+## It costs nothing to run
 
-1. A user signs in and starts a new consultation.
-2. The app suggests an appropriate doctor/medical specialist based on the user's notes.
-3. A voice conversation begins through Vapi.
-4. The transcript is saved and used to generate a structured medical report.
-5. The report is stored with the session and can be viewed later from the dashboard.
+| Part | Service |
+|---|---|
+| Voice | Web Speech API, built into the browser |
+| AI | OpenRouter free models only (paid model names are ignored) |
+| Sign-in | Clerk free tier |
+| Database | Neon free tier |
+| Hosting | Vercel Hobby (non-commercial use) |
 
-## Project Structure
+OpenRouter limits how many free requests an account can make each day, so under heavy use the app
+asks people to try again later rather than falling back to a paid model. Free models may log or train
+on what they receive; the app tells users this.
 
-- `app/` — Next.js app router pages, API routes, and routes
-- `components/` — shared UI components
-- `config/` — database and OpenAI configuration
-- `drizzle/` — database schema and migrations
-- `lib/` — utility helpers
-- `public/` — static assets
-
-## Environment Variables
-
-Create a `.env.local` file and configure the required values for:
-
-- Clerk
-- Vapi
-- OpenAI
-- Database connection
-
-Example:
+## Run it
 
 ```bash
-NEXT_PUBLIC_VAPI_API_KEY=
-NEXT_PUBLIC_VAPI_ASSISTANT_ID=
-OPENAI_API_KEY=
-DATABASE_URL=
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
-CLERK_SECRET_KEY=
-```
-
-## Getting Started
-
-```bash
-npm install
+npm ci
+cp .env.example .env.local   # fill in the values
+npx drizzle-kit push         # first time only: creates the tables
 npm run dev
 ```
 
-Then open [http://localhost:3000](http://localhost:3000).
-
-## Build
+## Checks
 
 ```bash
-npm run build
-npm run start
+npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-## Notes
+## Built with
 
-- The project includes dashboard flows for consultation history and report viewing.
-- A premium/pro user experience is supported for some consultation limits.
-- The app is currently configured with a medical-focused UI and accessibility improvements.
+Next.js 15, React 19, TypeScript, Tailwind CSS, Clerk, Drizzle ORM, Neon Postgres.
