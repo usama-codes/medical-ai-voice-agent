@@ -18,7 +18,6 @@ export type Consultation = {
   notes: string;
   createdOn: string;
   specialist: string;
-  image: string | null;
   conversation: Turn[];
   report: Report | null;
 };

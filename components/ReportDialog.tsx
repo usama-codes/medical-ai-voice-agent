@@ -25,15 +25,22 @@ export default function ReportDialog({ consultation }: { consultation: Consultat
       </DialogTrigger>
       <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{consultation.specialist} visit note</DialogTitle>
+          <DialogTitle className="text-2xl font-black text-primary">
+            {consultation.specialist} visit note
+          </DialogTitle>
           <DialogDescription>
             {new Date(consultation.createdOn).toLocaleDateString()} · Written by AI from your
             conversation. It may be wrong and is not a diagnosis.
           </DialogDescription>
         </DialogHeader>
-        <p className="font-display text-xl font-semibold">{report.chiefComplaint}</p>
-        <p>{report.summary}</p>
-        <NoteFields report={report} />
+        <div className="sheet">
+          <div className="box">
+            <p className="box-label">Main complaint</p>
+            <p className="typed text-lg font-bold">{report.chiefComplaint}</p>
+            <p className="typed mt-2">{report.summary}</p>
+          </div>
+          <NoteFields report={report} />
+        </div>
         <Button variant="outline" onClick={() => window.print()}>
           Print
         </Button>

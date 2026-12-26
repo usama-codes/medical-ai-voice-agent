@@ -7,7 +7,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
   return (
     <ClerkProvider
       appearance={{
-        variables: { colorPrimary: "#2247d6", fontFamily: "inherit", borderRadius: "0.75rem" },
+        variables: { colorPrimary: "#0b5d4a", fontFamily: "inherit", borderRadius: "0.125rem" },
         // The app is free. Hide the plan screen Clerk adds when billing is on.
         elements: { navbarButton__billing: { display: "none" } },
       }}

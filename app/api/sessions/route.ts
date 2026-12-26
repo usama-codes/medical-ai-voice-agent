@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
       sessionId,
       createdBy: owner.email,
       notes,
-      selectedDoctor: { id: doctor.id, specialist: doctor.specialist, image: doctor.image },
+      selectedDoctor: { id: doctor.id, specialist: doctor.specialist },
       createdOn: new Date().toISOString(),
     });
     return NextResponse.json({ sessionId }, { status: 201 });

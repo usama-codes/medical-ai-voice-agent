@@ -3,50 +3,53 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Ink on a clinic note: blue-grey paper, ballpoint blue, one highlighter. */
+/*
+ * A clinic intake form: the form is printed in one green ink, and whatever the
+ * person says is typed into it in blue.
+ */
 :root {
-  --radius: 0.875rem;
-  --background: #f3f6fa;
-  --foreground: #14213d;
+  --radius: 0.125rem;
+  --background: #fbfcfa;
+  --foreground: #16221d;
   --card: #ffffff;
-  --card-foreground: #14213d;
+  --card-foreground: #16221d;
   --popover: #ffffff;
-  --popover-foreground: #14213d;
-  --primary: #2247d6;
+  --popover-foreground: #16221d;
+  --primary: #0b5d4a;
   --primary-foreground: #ffffff;
-  --secondary: #e3ebf8;
-  --secondary-foreground: #14213d;
-  --muted: #e9eef6;
-  --muted-foreground: #53607a;
-  --accent: #e3ebf8;
-  --accent-foreground: #14213d;
-  --destructive: #c0301c;
-  --highlight: #ffd95c;
-  --border: #d5deed;
-  --input: #d5deed;
-  --ring: #2247d6;
+  --secondary: #e6efea;
+  --secondary-foreground: #0b5d4a;
+  --muted: #e6efea;
+  --muted-foreground: #52665e;
+  --accent: #e6efea;
+  --accent-foreground: #0b5d4a;
+  --destructive: #b42318;
+  --typed: #2334ad;
+  --border: #0b5d4a;
+  --input: #0b5d4a;
+  --ring: #2334ad;
 }
 
 .dark {
-  --background: #0e1526;
-  --foreground: #e8eefb;
-  --card: #16203a;
-  --card-foreground: #e8eefb;
-  --popover: #16203a;
-  --popover-foreground: #e8eefb;
-  --primary: #8aa6ff;
-  --primary-foreground: #0e1526;
-  --secondary: #202d4d;
-  --secondary-foreground: #e8eefb;
-  --muted: #1b2742;
-  --muted-foreground: #9fadc9;
-  --accent: #24325a;
-  --accent-foreground: #e8eefb;
-  --destructive: #ff7a66;
-  --highlight: #7a5c00;
-  --border: #2a3858;
-  --input: #2a3858;
-  --ring: #8aa6ff;
+  --background: #0f1513;
+  --foreground: #e3ede8;
+  --card: #151d1a;
+  --card-foreground: #e3ede8;
+  --popover: #151d1a;
+  --popover-foreground: #e3ede8;
+  --primary: #8ccfb8;
+  --primary-foreground: #0f1513;
+  --secondary: #1d2a25;
+  --secondary-foreground: #8ccfb8;
+  --muted: #1d2a25;
+  --muted-foreground: #98ada4;
+  --accent: #1d2a25;
+  --accent-foreground: #8ccfb8;
+  --destructive: #ff8d7d;
+  --typed: #adbcff;
+  --border: #5c9a85;
+  --input: #5c9a85;
+  --ring: #adbcff;
 }
 
 @theme inline {
@@ -65,17 +68,16 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
-  --color-highlight: var(--highlight);
+  --color-typed: var(--typed);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 4px);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --radius-xl: var(--radius);
+  --font-sans: "Libre Franklin Variable", system-ui, sans-serif;
+  --font-typed: "Courier Prime", "Courier New", monospace;
 }
 
 @layer base {
@@ -88,8 +90,10 @@
   h1,
   h2,
   h3 {
-    @apply font-display;
     text-wrap: balance;
+  }
+  h1 {
+    @apply text-primary;
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -97,18 +101,69 @@
   }
 }
 
-/* A highlighter stroke, drawn once across the words that end up in the note. */
-.mark {
-  background: linear-gradient(transparent 12%, #ffd95c 12% 92%, transparent 92%) no-repeat;
-  background-size: 100% 100%;
-  color: #14213d;
-  padding: 0 0.15em;
-  animation: swipe 0.7s ease-out both;
-}
-
-@keyframes swipe {
-  from {
-    background-size: 0% 100%;
+/* The printed parts of a form. */
+@layer components {
+  .sheet {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-top-width: 6px;
+  }
+  .box {
+    border-bottom: 1.5px solid var(--border);
+    padding: 0.75rem 1rem;
+    min-width: 0;
+  }
+  .sheet > :last-child > .box:last-child,
+  .sheet > .box:last-child {
+    border-bottom: 0;
+  }
+  .box-label {
+    display: block;
+    float: left;
+    width: 100%;
+    margin-bottom: 0.35rem;
+    color: var(--primary);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .box-label + * {
+    clear: both;
+  }
+  .typed {
+    font-family: var(--font-typed);
+    color: var(--typed);
+  }
+  /* A writing line under every row of text. */
+  .ruled {
+    display: block;
+    width: 100%;
+    resize: vertical;
+    background: repeating-linear-gradient(transparent 0 1.9375rem, var(--muted) 1.9375rem 2rem);
+    background-attachment: local;
+    font-size: 1.125rem;
+    line-height: 2rem;
+  }
+  .ruled::placeholder {
+    color: var(--muted-foreground);
+    opacity: 0.65;
+  }
+  .tick {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: 0.15rem;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+  }
+  .tick:checked::after,
+  .tick[data-checked="true"]::after {
+    content: "✕";
+    color: var(--typed);
+    font: 700 1rem/1 var(--font-typed);
   }
 }
 
