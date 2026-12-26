@@ -1,46 +1,48 @@
 {
-  "name": "medical-agent",
+  "name": "mediassist",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@clerk/nextjs": "^6.32.0",
+    "@clerk/nextjs": "^6.39.12",
     "@neondatabase/serverless": "^1.0.1",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-slot": "^1.2.3",
-    "@tabler/icons-react": "^3.35.0",
-    "@vapi-ai/web": "^2.4.0",
-    "axios": "^1.12.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "dotenv": "^17.2.2",
-    "drizzle-orm": "^0.44.5",
+    "drizzle-orm": "^0.45.4",
+    "geist": "^1.10.0",
     "lucide-react": "^0.544.0",
-    "moment": "^2.30.1",
-    "motion": "^12.23.14",
-    "next": "15.5.9",
+    "next": "^15.5.31",
     "next-themes": "^0.4.6",
-    "openai": "^5.23.1",
-    "pg": "^8.16.3",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
     "sonner": "^2.0.7",
-    "tailwind-merge": "^3.3.1",
-    "uuid": "^13.0.0"
+    "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.5",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.31",
     "tailwindcss": "^4",
-    "tsx": "^4.20.5",
     "tw-animate-css": "^1.3.8",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "postcss": "^8.5.23"
   }
 }
