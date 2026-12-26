@@ -6,49 +6,55 @@
 :root {
   --radius: 0.625rem;
   --background: #ffffff;
-  --foreground: #10243e;
+  --foreground: #102a2e;
   --card: #ffffff;
-  --card-foreground: #10243e;
+  --card-foreground: #102a2e;
   --popover: #ffffff;
-  --popover-foreground: #10243e;
-  --primary: #0a62a9;
+  --popover-foreground: #102a2e;
+  --primary: #0e6b70;
   --primary-foreground: #ffffff;
-  --secondary: #e8f2fa;
-  --secondary-foreground: #084d85;
-  --muted: #f1f5f9;
-  --muted-foreground: #506177;
-  --accent: #e8f2fa;
-  --accent-foreground: #084d85;
-  --destructive: #b91c1c;
-  --surface: #f4f8fb;
-  --border: #dbe4ee;
-  --input: #c5d3e2;
-  --ring: #0a62a9;
+  --secondary: #e2f0ef;
+  --secondary-foreground: #0a5054;
+  --muted: #eef4f4;
+  --muted-foreground: #4b6367;
+  --accent: #e2f0ef;
+  --accent-foreground: #0a5054;
+  --destructive: #b42318;
+  --surface: #f4f8f8;
+  --border: #dbe7e7;
+  --input: #bfd3d4;
+  --ring: #0e6b70;
+  --deep: #0b3a3e;
+  --pain: #c2452b;
 }
 
 .dark {
-  --background: #0c1624;
-  --foreground: #e6eef7;
-  --card: #121f31;
-  --card-foreground: #e6eef7;
-  --popover: #121f31;
-  --popover-foreground: #e6eef7;
-  --primary: #6cb6f0;
-  --primary-foreground: #08121f;
-  --secondary: #172a42;
-  --secondary-foreground: #bfe0fa;
-  --muted: #17273b;
-  --muted-foreground: #9db0c6;
-  --accent: #172a42;
-  --accent-foreground: #bfe0fa;
+  --background: #0b1618;
+  --foreground: #e5efef;
+  --card: #112124;
+  --card-foreground: #e5efef;
+  --popover: #112124;
+  --popover-foreground: #e5efef;
+  --primary: #62c7c4;
+  --primary-foreground: #05201f;
+  --secondary: #173235;
+  --secondary-foreground: #a9e4e1;
+  --muted: #152a2d;
+  --muted-foreground: #9bb3b6;
+  --accent: #173235;
+  --accent-foreground: #a9e4e1;
   --destructive: #ff8f85;
-  --surface: #101c2d;
-  --border: #23374f;
-  --input: #2f4663;
-  --ring: #6cb6f0;
+  --surface: #0e1d20;
+  --border: #223b3f;
+  --input: #305055;
+  --ring: #62c7c4;
+  --deep: #082629;
+  --pain: #ff8a6b;
 }
 
 @theme inline {
+  --color-deep: var(--deep);
+  --color-pain: var(--pain);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -72,7 +78,8 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 6px);
-  --font-sans: "Source Sans 3 Variable", system-ui, sans-serif;
+  --font-sans: "Noto Sans Variable", system-ui, sans-serif;
+  --font-display: "Figtree Variable", system-ui, sans-serif;
 }
 
 @layer base {
@@ -88,6 +95,7 @@
   h1,
   h2,
   h3 {
+    @apply font-display;
     text-wrap: balance;
   }
   :focus-visible {

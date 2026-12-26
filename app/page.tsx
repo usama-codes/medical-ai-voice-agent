@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, FileText, Mic, ShieldCheck } from "lucide-react";
+import { FileText, Mic, ShieldCheck } from "lucide-react";
 import EmergencyBar from "@/components/EmergencyBar";
 import { NoteFields } from "@/components/Note";
 import SiteFooter from "@/components/SiteFooter";
@@ -13,8 +13,6 @@ import { SESSIONS_PER_DAY, TURNS_PER_SESSION } from "@/lib/limits";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
-
-const promises = ["Free to use", "Speak or type", "Delete your data any time"];
 
 const steps = [
   [Mic, "Describe your symptoms", "Speak or type in your own words. The assistant asks one follow-up question at a time."],
@@ -57,69 +55,45 @@ export default function Home() {
       <EmergencyBar />
       <SiteHeader />
       <main>
-        <section className="bg-surface">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 lg:grid-cols-2 lg:py-16">
-            <div>
-              <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-5xl">
+        <section className="border-b bg-surface">
+          <div className="mx-auto max-w-6xl px-5 py-10">
+            <div className="mx-auto mb-8 max-w-2xl text-center">
+              <h1 className="text-4xl font-bold tracking-tight md:text-[2.75rem] md:leading-tight">
                 Be ready for your doctor&rsquo;s appointment
               </h1>
-              <p className="mt-4 max-w-lg text-xl text-muted-foreground">
-                Talk through your symptoms with an AI health assistant and get a clear summary to
-                take with you.
+              <p className="mt-3 text-lg text-muted-foreground">
+                Talk or type through your symptoms with an AI health assistant and get a clear
+                summary to take with you.
               </p>
-              <ul className="mt-6 space-y-2 text-lg">
-                {promises.map((promise) => (
-                  <li key={promise} className="flex items-center gap-2">
-                    <Check className="size-5 text-primary" aria-hidden="true" />
-                    {promise}
-                  </li>
-                ))}
-              </ul>
-              <Button asChild variant="outline" size="lg" className="mt-8">
-                <Link href="#how-it-works">How it works</Link>
-              </Button>
             </div>
             <SymptomChecker />
           </div>
         </section>
 
-        <section id="specialists" className="mx-auto max-w-6xl px-5 py-14">
-          <h2 className="text-3xl font-bold">Specialists</h2>
-          <p className="mt-1 text-lg text-muted-foreground">
-            Each is an AI that asks the questions suited to its area.
-          </p>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {DOCTORS.map((doctor) => (
-              <li key={doctor.id} className="rounded-lg border bg-card p-4">
-                <SpecialtyIcon specialist={doctor.specialist} />
-                <h3 className="mt-3 font-bold">{doctor.specialist}</h3>
-                <p className="text-sm text-muted-foreground">{doctor.description}</p>
+        <section id="how-it-works" className="mx-auto max-w-6xl px-5 py-16">
+          <h2 className="text-3xl font-bold">How it works</h2>
+          <ol className="mt-8 grid gap-8 md:grid-cols-3">
+            {steps.map(([Icon, title, text]) => (
+              <li key={title} className="border-t-2 border-primary pt-5">
+                <Icon className="size-6 text-primary" aria-hidden="true" />
+                <h3 className="mt-3 text-lg font-bold">{title}</h3>
+                <p className="mt-1 text-muted-foreground">{text}</p>
               </li>
             ))}
-          </ul>
+          </ol>
         </section>
 
-        <section id="how-it-works" className="bg-surface">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 lg:grid-cols-2">
+        <section className="bg-surface">
+          <div className="mx-auto grid max-w-6xl items-start gap-10 px-5 py-16 lg:grid-cols-[1fr_2fr]">
             <div>
-              <h2 className="text-3xl font-bold">How it works</h2>
-              <ol className="mt-6 space-y-6">
-                {steps.map(([Icon, title, text]) => (
-                  <li key={title} className="flex gap-4">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <h3 className="text-lg font-bold">{title}</h3>
-                      <p className="text-muted-foreground">{text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+              <h2 className="text-3xl font-bold">What your doctor sees</h2>
+              <p className="mt-3 text-muted-foreground">
+                A short summary in plain language. It records what you said and does not diagnose.
+              </p>
             </div>
-            <figure className="rounded-xl border bg-card p-5">
-              <figcaption className="mb-3 flex items-baseline justify-between gap-3">
-                <span className="text-xl font-bold">Visit summary</span>
+            <figure className="rounded-2xl border bg-card p-6">
+              <figcaption className="mb-4 flex items-baseline justify-between gap-3">
+                <span className="font-display text-xl font-bold">Visit summary</span>
                 <span className="text-sm text-muted-foreground">Example</span>
               </figcaption>
               <NoteFields report={example} />
@@ -127,15 +101,44 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="questions" className="mx-auto max-w-3xl px-5 py-14">
-          <h2 className="text-3xl font-bold">Common questions</h2>
-          <div className="mt-6 divide-y border-y">
-            {questions.map(([question, answer]) => (
-              <details key={question} className="py-4">
-                <summary className="cursor-pointer text-lg font-semibold">{question}</summary>
-                <p className="mt-2 text-muted-foreground">{answer}</p>
-              </details>
+        <section id="specialists" className="mx-auto max-w-6xl px-5 py-16">
+          <h2 className="text-3xl font-bold">Specialists</h2>
+          <p className="mt-2 text-muted-foreground">
+            Each is an AI that asks the questions suited to its area.
+          </p>
+          <ul className="mt-8 grid gap-x-10 md:grid-cols-2">
+            {DOCTORS.map((doctor) => (
+              <li key={doctor.id} className="flex items-center gap-4 border-t py-4">
+                <SpecialtyIcon specialist={doctor.specialist} />
+                <div>
+                  <h3 className="font-bold">{doctor.specialist}</h3>
+                  <p className="text-sm text-muted-foreground">{doctor.description}</p>
+                </div>
+              </li>
             ))}
+          </ul>
+        </section>
+
+        <section id="questions" className="border-t">
+          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 lg:grid-cols-[1fr_2fr]">
+            <h2 className="text-3xl font-bold">Common questions</h2>
+            <div className="divide-y border-y">
+              {questions.map(([question, answer]) => (
+                <details key={question} className="py-4">
+                  <summary className="cursor-pointer font-semibold">{question}</summary>
+                  <p className="mt-2 text-muted-foreground">{answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-deep text-white">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-10">
+            <h2 className="text-2xl font-bold">Have an appointment coming up?</h2>
+            <Button asChild size="lg" className="border-white bg-white text-[#0b3a3e] hover:bg-white/90">
+              <Link href="#symptom-checker">Start with the body map</Link>
+            </Button>
           </div>
         </section>
       </main>
