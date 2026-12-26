@@ -58,41 +58,45 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-14">
       <section>
-        <h1 className="text-3xl font-bold">Start a consultation</h1>
-        <label htmlFor="notes" className="mt-4 block text-sm font-medium">
-          What is bothering you? (optional, used to suggest a specialist)
-        </label>
+        <h1 className="text-4xl font-extrabold tracking-tight">
+          <label htmlFor="notes">What is bothering you?</label>
+        </h1>
+        <p className="mt-2 text-muted-foreground">
+          Write a line to get a suggested specialist, or just pick one below.
+        </p>
         <Textarea
           id="notes"
           value={notes}
           maxLength={MAX_NOTES_LENGTH}
           onChange={(event) => setNotes(event.target.value)}
           placeholder="For example: a headache and fever since yesterday"
-          className="mt-2"
+          className="mt-4 min-h-24 rounded-xl bg-card p-4 text-lg md:text-lg"
         />
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {doctors.map((doctor) => (
             <li key={doctor.id}>
               <button
                 type="button"
                 onClick={() => start(doctor.id)}
                 disabled={starting !== null}
-                className="flex w-full cursor-pointer items-center gap-4 rounded-2xl border bg-card p-4 text-left hover:border-primary disabled:cursor-wait"
+                className={`flex h-full w-full cursor-pointer items-center gap-3 rounded-xl border bg-card p-4 text-left transition-colors hover:border-primary disabled:cursor-wait ${
+                  suggested.includes(doctor) ? "border-primary ring-1 ring-primary" : ""
+                }`}
               >
                 <Image
                   src={doctor.image}
                   alt=""
-                  width={64}
-                  height={64}
-                  className="size-16 shrink-0 rounded-full object-cover"
+                  width={48}
+                  height={48}
+                  className="size-12 shrink-0 rounded-full object-cover"
                 />
                 <span className="flex-1">
                   <span className="flex flex-wrap items-center gap-2 font-semibold">
                     {doctor.specialist}
                     {suggested.includes(doctor) && (
-                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                      <span className="rounded bg-highlight px-1.5 font-mono text-[0.7rem] font-normal text-foreground">
                         Suggested
                       </span>
                     )}
@@ -107,13 +111,15 @@ export default function Dashboard() {
       </section>
 
       <section>
-        <h2 className="text-2xl font-bold">Your consultations</h2>
+        <h2 className="text-2xl font-bold">Your visit notes</h2>
         {history === null ? (
           <p className="mt-4 text-muted-foreground">Loading…</p>
         ) : history.length === 0 ? (
-          <p className="mt-4 text-muted-foreground">Nothing yet.</p>
+          <p className="mt-4 rounded-xl border border-dashed p-6 text-muted-foreground">
+            No notes yet. Pick a specialist above to write your first one.
+          </p>
         ) : (
-          <ul className="mt-4 divide-y rounded-2xl border bg-card">
+          <ul className="mt-4 divide-y rounded-xl border bg-card">
             {history.map((item) => (
               <li key={item.sessionId} className="flex flex-wrap items-center gap-3 p-4">
                 <div className="min-w-0 flex-1">

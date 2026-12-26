@@ -13,6 +13,8 @@ import type { Consultation, Turn } from "@/lib/consultation";
 import { MAX_MESSAGE_LENGTH, TURNS_PER_SESSION } from "@/lib/limits";
 import { useSpeech } from "@/lib/speech";
 
+const STARTERS = ["It started a few days ago", "It comes and goes", "It has been getting worse"];
+
 export default function Consult() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -95,7 +97,7 @@ export default function Consult() {
     setSendError("");
     try {
       await api(`/api/sessions/${id}/report`, "POST");
-      toast.success("Your summary is ready.");
+      toast.success("Your visit note is ready.");
       router.push("/dashboard");
     } catch (error) {
       setSendError((error as Error).message);
@@ -120,7 +122,7 @@ export default function Consult() {
   const closed = Boolean(consultation.report);
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4">
+    <div className="mx-auto flex min-h-[calc(100dvh-10rem)] max-w-2xl flex-col gap-4">
       <div className="flex items-center gap-4">
         {consultation.image && (
           <Image
@@ -133,9 +135,17 @@ export default function Consult() {
         )}
         <div className="flex-1">
           <h1 className="text-xl font-bold">AI {consultation.specialist}</h1>
-          <p className="text-sm text-muted-foreground">
-            {used} of {TURNS_PER_SESSION} messages used
-          </p>
+          <div className="mt-1 flex items-center gap-2">
+            <progress
+              value={used}
+              max={TURNS_PER_SESSION}
+              aria-label="Messages used"
+              className="h-1.5 w-28 overflow-hidden rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
+            />
+            <span className="font-mono text-xs text-muted-foreground">
+              {used}/{TURNS_PER_SESSION} messages
+            </span>
+          </div>
         </div>
         <Button
           variant="ghost"
@@ -148,23 +158,30 @@ export default function Consult() {
         </Button>
       </div>
 
-      <p className="rounded-xl border bg-muted/50 p-3 text-sm">
-        This is an AI, not a doctor. Do not share names or other identifying details. In an emergency,
-        call your local emergency number.
-      </p>
-      <p className="text-sm text-muted-foreground">
-        MediAssist runs entirely on free services, so replies and summaries can sometimes be slow.
+      <p className="border-l-4 border-highlight pl-3 text-sm text-muted-foreground">
+        This is an AI, not a doctor. Leave out names and other identifying details. In an emergency,
+        call your local emergency number. Replies can be slow because this runs on free services.
       </p>
 
-      <div role="log" aria-live="polite" className="flex min-h-64 flex-col gap-3">
+      <div role="log" aria-live="polite" className="flex min-h-64 flex-1 flex-col gap-3 py-2">
         {turns.length === 0 && (
-          <p className="m-auto text-muted-foreground">Say what is troubling you to begin.</p>
+          <div className="m-auto flex flex-col items-center gap-3 text-center">
+            <p className="font-display text-2xl font-bold">What is troubling you?</p>
+            {!closed &&
+              STARTERS.map((starter) => (
+                <Button key={starter} variant="outline" size="sm" onClick={() => setDraft(starter)}>
+                  {starter}
+                </Button>
+              ))}
+          </div>
         )}
         {turns.map((turn, index) => (
           <p
             key={index}
             className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2 ${
-              turn.role === "user" ? "self-end bg-primary text-primary-foreground" : "self-start border bg-card"
+              turn.role === "user"
+                ? "self-end rounded-br-sm bg-primary text-primary-foreground"
+                : "self-start rounded-bl-sm border bg-card"
             }`}
           >
             {turn.text}
@@ -189,7 +206,7 @@ export default function Consult() {
       ) : (
         <>
           <form
-            className="flex gap-2"
+            className="sticky bottom-3 flex gap-2 rounded-2xl border bg-card p-2 shadow-lg"
             onSubmit={(event) => {
               event.preventDefault();
               handsFree.current = false;
@@ -215,7 +232,7 @@ export default function Consult() {
               maxLength={MAX_MESSAGE_LENGTH}
               placeholder="Type your message"
               aria-label="Your message"
-              className="min-w-0 flex-1 rounded-xl border bg-background px-3"
+              className="min-w-0 flex-1 rounded-xl bg-transparent px-3"
             />
             <Button type="submit" size="icon" disabled={!draft.trim() || sending || ending} aria-label="Send">
               <Send />
@@ -228,7 +245,7 @@ export default function Consult() {
           )}
           <Button variant="secondary" onClick={finish} disabled={!used || sending || ending}>
             {ending && <Loader2 className="animate-spin" />}
-            {ending ? "Writing your summary, this can take a minute or two" : "End and get summary"}
+            {ending ? "Writing your note, this can take a minute" : "End and write my note"}
           </Button>
         </>
       )}

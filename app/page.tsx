@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { FileText, Mic, ShieldAlert, Stethoscope } from "lucide-react";
 import Logo from "@/components/Logo";
+import { NoteFields } from "@/components/Note";
 import SiteFooter from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -12,28 +12,27 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const features = [
-  {
-    icon: Mic,
-    title: "Talk or type",
-    text: "Speak and hear the reply read back to you, or type instead.",
-  },
-  {
-    icon: Stethoscope,
-    title: "Ten specialist styles",
-    text: "Describe the problem and get a suggested specialist, from skin and teeth to sleep and stress.",
-  },
-  {
-    icon: FileText,
-    title: "A summary for your doctor",
-    text: "Each conversation ends with symptoms, duration and next steps you can print or delete.",
-  },
-  {
-    icon: ShieldAlert,
-    title: "Careful by design",
-    text: "No prescriptions or diagnoses, and urgent warning signs are answered with advice to get emergency help.",
-  },
+const steps = [
+  ["Say what is wrong", "Talk or type, in your own words. The specialist asks one question at a time."],
+  ["Answer a few questions", "When it started, how bad it is, what you have already taken."],
+  ["Take the note with you", "Print the summary or keep it open at your appointment. Delete it whenever you like."],
 ];
+
+const limits = [
+  "It does not diagnose you or prescribe anything.",
+  "It can be wrong. A clinician decides, not this site.",
+  "It is not for emergencies. Call your local emergency number.",
+];
+
+const example = {
+  chiefComplaint: "",
+  summary: "",
+  symptoms: ["Knee pain on stairs", "Stiffness in the morning"],
+  duration: "3 days, since a long hike",
+  severity: "moderate" as const,
+  medicationsMentioned: ["Ibuprofen"],
+  recommendations: [],
+};
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -50,61 +49,95 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <header className="flex items-center justify-between border-b px-6 py-4">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
         <Logo />
         <div className="flex items-center gap-3">
           <ThemeToggle />
-          <Button asChild>
-            <Link href="/dashboard" prefetch={false}>Open app</Link>
+          <Button asChild variant="outline">
+            <Link href="/dashboard" prefetch={false}>
+              Open app
+            </Link>
           </Button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6">
-        <section className="py-20 text-center">
-          <h1 className="text-4xl font-bold tracking-tight md:text-6xl">
-            Talk through your symptoms with an AI health assistant
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-            MediAssist asks the questions, gives general guidance and writes up the conversation, so
-            you arrive at your appointment prepared. It is free, and it is not a doctor.
-          </p>
-          <Button asChild size="lg" className="mt-8">
-            <Link href="/dashboard" prefetch={false}>Start a free consultation</Link>
-          </Button>
-          <p className="mt-3 text-sm text-muted-foreground">
-            {SESSIONS_PER_DAY} consultations a day, {TURNS_PER_SESSION} messages each.
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Everything runs on free services, so replies and summaries can sometimes be slow.
-          </p>
-        </section>
+      <main className="mx-auto max-w-6xl px-5">
+        <section className="grid items-center gap-12 py-12 lg:grid-cols-[1.1fr_1fr] lg:py-20">
+          <div>
+            <h1 className="text-5xl font-extrabold leading-[0.98] tracking-tight md:text-7xl">
+              Say what is wrong. Walk in with notes.
+            </h1>
+            <p className="mt-6 max-w-md text-lg text-muted-foreground">
+              MediAssist is a free AI that asks about your symptoms and writes them up for your
+              doctor. It is not a doctor itself.
+            </p>
+            <Button asChild size="lg" className="mt-8">
+              <Link href="/dashboard" prefetch={false}>
+                Start a consultation
+              </Link>
+            </Button>
+            <p className="mt-4 font-mono text-xs text-muted-foreground">
+              {SESSIONS_PER_DAY} a day · {TURNS_PER_SESSION} messages each
+              <br />
+              Runs on free services, so it can sometimes be slow.
+            </p>
+          </div>
 
-        <section aria-label="What it does" className="grid gap-4 pb-16 sm:grid-cols-2">
-          {features.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="rounded-2xl border bg-card p-6">
-              <Icon className="size-6 text-primary" aria-hidden="true" />
-              <h2 className="mt-3 text-lg font-semibold">{title}</h2>
-              <p className="mt-1 text-muted-foreground">{text}</p>
+          <figure aria-label="Example of a conversation becoming a visit note">
+            <p className="ml-auto max-w-sm rounded-2xl rounded-br-sm bg-primary p-4 text-primary-foreground">
+              My <mark className="mark text-foreground">knee hurts on stairs</mark> and it is{" "}
+              <mark className="mark text-foreground">stiff in the morning</mark>. Started{" "}
+              <mark className="mark text-foreground">three days ago</mark>.
+            </p>
+            <div className="mt-4 -rotate-1 rounded-xl border bg-card p-5 shadow-xl">
+              <div className="mb-3 flex items-baseline justify-between gap-3">
+                <p className="font-display text-xl font-bold">Visit note</p>
+                <p className="font-mono text-xs text-muted-foreground">Example</p>
+              </div>
+              <NoteFields report={example} />
             </div>
-          ))}
+          </figure>
         </section>
 
-        <section className="pb-20">
-          <h2 className="text-2xl font-bold">Specialists</h2>
-          <ul className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-5">
+        <section className="border-t py-16">
+          <h2 className="text-3xl font-bold">How it goes</h2>
+          <ol className="mt-8 grid gap-8 md:grid-cols-3">
+            {steps.map(([title, text], index) => (
+              <li key={title}>
+                <span className="font-mono text-sm text-primary">Step {index + 1}</span>
+                <h3 className="mt-2 text-xl font-semibold">{title}</h3>
+                <p className="mt-2 text-muted-foreground">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="border-t py-16">
+          <h2 className="text-3xl font-bold">Ten specialists to choose from</h2>
+          <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
             {DOCTORS.map((doctor) => (
-              <li key={doctor.id} className="rounded-2xl border bg-card p-4 text-center">
+              <li key={doctor.id} className="flex items-center gap-4">
                 <Image
                   src={doctor.image}
                   alt=""
-                  width={96}
-                  height={96}
-                  className="mx-auto size-24 rounded-full object-cover"
+                  width={56}
+                  height={56}
+                  className="size-14 shrink-0 rounded-full object-cover"
                 />
-                <h3 className="mt-3 font-semibold">{doctor.specialist}</h3>
-                <p className="mt-1 text-xs text-muted-foreground">{doctor.description}</p>
+                <div>
+                  <h3 className="font-semibold">AI {doctor.specialist}</h3>
+                  <p className="text-sm text-muted-foreground">{doctor.description}</p>
+                </div>
               </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="mb-16 rounded-2xl bg-secondary p-8 md:p-10">
+          <h2 className="text-3xl font-bold">What it will not do</h2>
+          <ul className="mt-5 space-y-2 text-lg">
+            {limits.map((limit) => (
+              <li key={limit}>{limit}</li>
             ))}
           </ul>
         </section>

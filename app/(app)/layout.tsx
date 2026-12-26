@@ -4,5 +4,15 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { robots: { index: false } };
 
 export default function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <ClerkProvider>{children}</ClerkProvider>;
+  return (
+    <ClerkProvider
+      appearance={{
+        variables: { colorPrimary: "#2247d6", fontFamily: "inherit", borderRadius: "0.75rem" },
+        // The app is free. Hide the plan screen Clerk adds when billing is on.
+        elements: { navbarButton__billing: { display: "none" } },
+      }}
+    >
+      {children}
+    </ClerkProvider>
+  );
 }
