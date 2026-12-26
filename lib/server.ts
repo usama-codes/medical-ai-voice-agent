@@ -53,7 +53,7 @@ export function failFrom(error: unknown) {
     return fail(429, "The free AI service has reached its limit. Please try again later.");
   }
   if (error instanceof LlmError) {
-    return fail(502, "The AI service did not answer. Please try again.");
+    return fail(502, `The AI service did not answer (code ${error.status}). Please try again.`);
   }
   console.error(error);
   return fail(500, "Something went wrong. Please try again.");

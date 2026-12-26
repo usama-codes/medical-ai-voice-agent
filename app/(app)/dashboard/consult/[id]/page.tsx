@@ -21,6 +21,7 @@ export default function Consult() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
   const [ending, setEnding] = useState(false);
   const [voice, setVoice] = useState(true);
   const handsFree = useRef(false);
@@ -42,12 +43,13 @@ export default function Consult() {
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
-  }, [turns, speech.interim]);
+  }, [turns, speech.interim, sendError]);
 
   async function send(text: string) {
     const message = text.trim();
     if (!message || sending) return;
     setSending(true);
+    setSendError("");
     setDraft("");
     setTurns((current) => [...current, { role: "user", text: message }]);
     try {
@@ -63,7 +65,7 @@ export default function Consult() {
       handsFree.current = false;
       setTurns((current) => current.slice(0, -1));
       setDraft(message);
-      toast.error((error as Error).message);
+      setSendError((error as Error).message);
     } finally {
       setSending(false);
     }
@@ -161,6 +163,11 @@ export default function Consult() {
         ))}
         {speech.interim && <p className="self-end italic text-muted-foreground">{speech.interim}</p>}
         {sending && <Loader2 className="size-5 animate-spin" aria-label="Waiting for a reply" />}
+        {sendError && (
+          <p role="alert" className="text-sm font-medium text-destructive">
+            {sendError}
+          </p>
+        )}
         <div ref={end} />
       </div>
 

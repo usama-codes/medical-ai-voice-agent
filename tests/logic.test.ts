@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseReport, toTurns } from "@/lib/consultation";
 import { suggestDoctors } from "@/lib/doctors";
 import { sessionsInLastDay } from "@/lib/limits";
-import { freeModels } from "@/lib/llm";
+import { complete, freeModels } from "@/lib/llm";
 import { looksLikeEmergency } from "@/lib/safety";
 
 describe("free models", () => {
@@ -69,5 +69,29 @@ describe("limits and safety", () => {
     expect(looksLikeEmergency("I have crushing chest pain")).toBe(true);
     expect(looksLikeEmergency("I want to end my life")).toBe(true);
     expect(looksLikeEmergency("my knee hurts when I climb stairs")).toBe(false);
+  });
+});
+
+describe("model fallback", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const reply = (content: string) => Response.json({ choices: [{ message: { content } }] });
+
+  it("moves on when a model times out or returns nothing", async () => {
+    const fetch = vi
+      .fn()
+      .mockRejectedValueOnce(new DOMException("timed out", "TimeoutError"))
+      .mockResolvedValueOnce(reply(""))
+      .mockResolvedValueOnce(reply("How long has it hurt?"));
+    vi.stubGlobal("fetch", fetch);
+    await expect(complete([], 10)).resolves.toBe("How long has it hurt?");
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
+  it("stops at once when the key is rejected", async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response("bad key", { status: 401 }));
+    vi.stubGlobal("fetch", fetch);
+    await expect(complete([], 10)).rejects.toMatchObject({ status: 401 });
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });
