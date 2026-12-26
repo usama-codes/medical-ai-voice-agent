@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { ThemeProvider } from "next-themes";
-import "@fontsource-variable/libre-franklin";
-import "@fontsource/courier-prime/400.css";
-import "@fontsource/courier-prime/700.css";
+import "@fontsource-variable/source-sans-3";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";

@@ -5,13 +5,13 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-sm border-[1.5px] text-sm font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md border text-[0.95rem] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default: "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
         destructive: "border-destructive bg-destructive text-background hover:bg-destructive/90",
-        outline: "border-primary text-primary hover:bg-accent",
+        outline: "border-input bg-card text-primary hover:border-primary hover:bg-accent",
         secondary: "border-transparent bg-secondary text-secondary-foreground hover:border-primary",
         ghost: "border-transparent hover:bg-accent",
         link: "border-transparent text-primary underline underline-offset-4",

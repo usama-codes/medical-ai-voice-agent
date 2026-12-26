@@ -7,6 +7,7 @@ import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import IntakeForm, { type Intake } from "@/components/IntakeForm";
 import ReportDialog from "@/components/ReportDialog";
+import SpecialtyIcon from "@/components/SpecialtyIcon";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import type { Consultation } from "@/lib/consultation";
@@ -18,7 +19,7 @@ export default function Dashboard() {
   const [starting, setStarting] = useState(false);
   const [history, setHistory] = useState<Consultation[] | null>(null);
 
-  // Pick up what was typed on the home page before signing in.
+  // Pick up what was chosen on the home page before signing in.
   useEffect(() => {
     const saved = sessionStorage.getItem(INTAKE_KEY);
     if (saved) setIntake(JSON.parse(saved));
@@ -61,35 +62,37 @@ export default function Dashboard() {
   return (
     <div className="space-y-12">
       <section>
-        <h1 className="mb-4 text-3xl font-black tracking-tight">New intake form</h1>
+        <h1 className="mb-4 text-3xl font-bold">New consultation</h1>
         <IntakeForm
           value={intake}
           onChange={setIntake}
           onSubmit={start}
           busy={starting}
-          submitLabel="Start the questions"
         />
       </section>
 
       <section>
-        <h2 className="mb-4 text-2xl font-black text-primary">Your visit notes</h2>
+        <h2 className="mb-4 text-2xl font-bold">Your visit summaries</h2>
         {history === null ? (
           <p className="text-muted-foreground">Loading…</p>
         ) : history.length === 0 ? (
           <p className="text-muted-foreground">
-            No notes yet. Fill in the form above to write your first one.
+            No summaries yet. Start a consultation above to get your first one.
           </p>
         ) : (
-          <ul className="sheet">
+          <ul className="divide-y rounded-xl border bg-card">
             {history.map((item) => (
               <li
                 key={item.sessionId}
-                className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-[1.5px] px-4 py-3 last:border-b-0"
+                className="flex flex-wrap items-center gap-3 p-4"
               >
-                <p className="typed w-24 text-sm">{new Date(item.createdOn).toLocaleDateString()}</p>
+                <SpecialtyIcon specialist={item.specialist} />
                 <div className="min-w-0 flex-1">
                   <p className="font-bold">{item.specialist}</p>
-                  {item.notes && <p className="typed truncate text-sm">{item.notes}</p>}
+                  <p className="truncate text-sm text-muted-foreground">
+                    {new Date(item.createdOn).toLocaleDateString()}
+                    {item.notes && ` · ${item.notes}`}
+                  </p>
                 </div>
                 {item.report ? (
                   <ReportDialog consultation={item} />

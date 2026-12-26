@@ -2,42 +2,47 @@ import type { Report } from "@/lib/consultation";
 
 const SEVERITIES = ["mild", "moderate", "severe"] as const;
 
-function Box({ label, values, className = "" }: { label: string; values: string[]; className?: string }) {
+function Row({ label, values }: { label: string; values: string[] }) {
   if (!values.length) return null;
   return (
-    <div className={`box ${className}`}>
-      <p className="box-label">{label}</p>
-      {values.map((value) => (
-        <p key={value} className="typed">
-          {value}
-        </p>
-      ))}
+    <div className="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
+      <dt className="font-semibold text-muted-foreground">{label}</dt>
+      <dd>
+        {values.map((value) => (
+          <p key={value} className="first-letter:uppercase">
+            {value}
+          </p>
+        ))}
+      </dd>
     </div>
   );
 }
 
-/** The visit note: the thing a consultation produces, drawn the same way everywhere. */
+/** The visit summary: the thing a consultation produces, drawn the same way everywhere. */
 export function NoteFields({ report }: { report: Report }) {
+  const level = SEVERITIES.findIndex((severity) => severity === report.severity);
   return (
-    <div>
-      <Box label="Symptoms" values={report.symptoms} />
-      <Box label="How long" values={[report.duration]} />
-      <div className="box">
-        <p className="box-label">How bad</p>
-        <ul className="flex flex-wrap gap-x-5 gap-y-1">
-          {SEVERITIES.map((level) => (
-            <li key={level} className="flex items-center gap-2 capitalize">
-              <span aria-hidden="true" className="tick" data-checked={report.severity === level} />
-              <span className={report.severity === level ? "typed" : "text-muted-foreground"}>
-                {level}
-                {report.severity === level && <span className="sr-only"> (selected)</span>}
-              </span>
-            </li>
-          ))}
-        </ul>
+    <dl className="divide-y border-y">
+      <Row label="Symptoms" values={report.symptoms} />
+      <Row label="Duration" values={[report.duration]} />
+      <div className="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
+        <dt className="font-semibold text-muted-foreground">Severity</dt>
+        <dd className="flex items-center gap-3">
+          {level >= 0 && (
+            <span aria-hidden="true" className="flex gap-1">
+              {SEVERITIES.map((severity, index) => (
+                <span
+                  key={severity}
+                  className={`h-2 w-7 rounded-full border border-primary ${index <= level ? "bg-primary" : ""}`}
+                />
+              ))}
+            </span>
+          )}
+          <span className="capitalize">{report.severity}</span>
+        </dd>
       </div>
-      <Box label="Medicines mentioned" values={report.medicationsMentioned} />
-      <Box label="Next steps" values={report.recommendations} />
-    </div>
+      <Row label="Medicines mentioned" values={report.medicationsMentioned} />
+      <Row label="Next steps" values={report.recommendations} />
+    </dl>
   );
 }

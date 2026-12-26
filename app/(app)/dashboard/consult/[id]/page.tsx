@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2, Mic, MicOff, Volume2, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 import ReportDialog from "@/components/ReportDialog";
+import SpecialtyIcon from "@/components/SpecialtyIcon";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import type { Consultation, Turn } from "@/lib/consultation";
@@ -94,7 +95,7 @@ export default function Consult() {
     setSendError("");
     try {
       await api(`/api/sessions/${id}/report`, "POST");
-      toast.success("Your visit note is ready.");
+      toast.success("Your visit summary is ready.");
       router.push("/dashboard");
     } catch (error) {
       setSendError((error as Error).message);
@@ -119,69 +120,62 @@ export default function Consult() {
   const closed = Boolean(consultation.report);
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black tracking-tight">{consultation.specialist} questions</h1>
-          <p className="text-sm text-muted-foreground">
-            {used} of {TURNS_PER_SESSION} answers used
-          </p>
+    <div className="mx-auto flex max-w-2xl flex-col gap-3">
+      <div className="overflow-hidden rounded-xl border bg-card">
+        <div className="flex items-center gap-3 border-b p-4">
+          <SpecialtyIcon specialist={consultation.specialist} />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl font-bold leading-tight">AI {consultation.specialist}</h1>
+            <p className="text-sm text-muted-foreground">
+              {used} of {TURNS_PER_SESSION} answers used
+            </p>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleVoice}
+            aria-pressed={voice}
+            aria-label="Read replies aloud"
+          >
+            {voice ? <Volume2 /> : <VolumeX />}
+          </Button>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={toggleVoice}
-          aria-pressed={voice}
-          aria-label="Read replies aloud"
-        >
-          {voice ? <Volume2 /> : <VolumeX />}
-          {voice ? "Reading aloud" : "Muted"}
-        </Button>
-      </div>
 
-      <p className="text-sm text-muted-foreground">
-        This is an AI, not a doctor. Leave out names and other identifying details. In an emergency,
-        call your local emergency number. Replies can be slow because this runs on free services.
-      </p>
-
-      <div className="sheet">
-        <div role="log" aria-live="polite">
+        <div role="log" aria-live="polite" className="flex min-h-72 flex-col gap-3 bg-surface p-4">
           {turns.length === 0 && (
-            <div className="box">
-              <p className="box-label">{consultation.specialist} asks</p>
-              <p>What is troubling you?</p>
-            </div>
+            <p className="max-w-[85%] self-start rounded-xl rounded-bl-sm border bg-card px-4 py-2">
+              Hello. What is troubling you today?
+            </p>
           )}
           {turns.map((turn, index) => (
-            <div key={index} className="box">
-              <p className="box-label">
-                {turn.role === "user" ? "You" : `${consultation.specialist} asks`}
-              </p>
-              <p className={`whitespace-pre-wrap ${turn.role === "user" ? "typed text-lg" : ""}`}>
-                {turn.text}
-              </p>
-            </div>
+            <p
+              key={index}
+              className={`max-w-[85%] whitespace-pre-wrap rounded-xl px-4 py-2 ${
+                turn.role === "user"
+                  ? "self-end rounded-br-sm bg-primary text-primary-foreground"
+                  : "self-start rounded-bl-sm border bg-card"
+              }`}
+            >
+              {turn.text}
+            </p>
           ))}
           {(speech.listening || speech.transcribing) && (
-            <p className="box typed">
+            <p className="self-end text-sm italic text-muted-foreground">
               {speech.listening ? "Listening… pause when you are done" : "Writing down what you said…"}
             </p>
           )}
-          {sending && (
-            <p className="box flex items-center gap-2 text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" /> Waiting for the next question
-            </p>
-          )}
+          {sending && <Loader2 className="size-5 animate-spin" aria-label="Waiting for a reply" />}
           {sendError && (
-            <p role="alert" className="box font-semibold text-destructive">
+            <p role="alert" className="font-semibold text-destructive">
               {sendError}
             </p>
           )}
+          <div ref={end} />
         </div>
 
         {!closed && (
           <form
-            className="p-4"
+            className="flex gap-2 border-t p-3"
             onSubmit={(event) => {
               event.preventDefault();
               handsFree.current = false;
@@ -189,52 +183,51 @@ export default function Consult() {
               send(draft);
             }}
           >
-            <label htmlFor="answer" className="box-label">
-              Your answer
-            </label>
+            {voiceInput && speech.supported && (
+              <Button
+                type="button"
+                size="icon"
+                variant={speech.listening ? "destructive" : "outline"}
+                onClick={toggleMic}
+                disabled={sending || ending || speech.transcribing}
+                aria-label={speech.listening ? "Send what I said" : "Speak"}
+              >
+                {speech.listening ? <MicOff /> : <Mic />}
+              </Button>
+            )}
             <input
-              id="answer"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               maxLength={MAX_MESSAGE_LENGTH}
               autoComplete="off"
-              placeholder="Write here"
-              className="ruled typed"
+              placeholder="Type your message"
+              aria-label="Your message"
+              className="min-w-0 flex-1 rounded-md border border-input bg-background px-3"
             />
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button type="submit" disabled={!draft.trim() || sending || ending}>
-                Send answer
-              </Button>
-              {voiceInput && speech.supported && (
-                <Button
-                  type="button"
-                  variant={speech.listening ? "destructive" : "outline"}
-                  onClick={toggleMic}
-                  disabled={sending || ending || speech.transcribing}
-                >
-                  {speech.listening ? <MicOff /> : <Mic />}
-                  {speech.listening ? "Stop and send" : "Speak instead"}
-                </Button>
-              )}
-            </div>
-            {!(voiceInput && speech.supported) && (
-              <p className="mt-2 text-sm text-muted-foreground">
-                Voice input is not available right now. Typing works as usual.
-              </p>
-            )}
+            <Button type="submit" disabled={!draft.trim() || sending || ending}>
+              Send
+            </Button>
           </form>
         )}
-        <div ref={end} />
       </div>
 
+      {!closed && !(voiceInput && speech.supported) && (
+        <p className="text-sm text-muted-foreground">
+          Voice input is not available right now. Typing works as usual.
+        </p>
+      )}
       {closed ? (
         <ReportDialog consultation={consultation} />
       ) : (
-        <Button variant="secondary" size="lg" onClick={finish} disabled={!used || sending || ending}>
+        <Button variant="outline" size="lg" onClick={finish} disabled={!used || sending || ending}>
           {ending && <Loader2 className="animate-spin" />}
-          {ending ? "Writing your note, this can take a minute" : "End and write my note"}
+          {ending ? "Writing your summary, this can take a minute" : "End and get my summary"}
         </Button>
       )}
+      <p className="text-sm text-muted-foreground">
+        This is an AI, not a doctor. Leave out names and other identifying details. In an emergency,
+        call your local emergency number. Replies can be slow because this runs on free services.
+      </p>
     </div>
   );
 }

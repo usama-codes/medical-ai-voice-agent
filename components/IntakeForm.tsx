@@ -1,28 +1,24 @@
 "use client";
 
 import { useState } from "react";
+import SpecialtyIcon from "@/components/SpecialtyIcon";
 import { Button } from "@/components/ui/button";
 import { DOCTORS, suggestDoctors } from "@/lib/doctors";
 import { MAX_NOTES_LENGTH } from "@/lib/limits";
 
 export type Intake = { notes: string; doctorId: number | null };
 
-/**
- * The intake sheet used on the home page and the dashboard. The specialist ticks
- * itself from what is typed, until the person ticks one.
- */
+/** The specialist is picked from what is typed, until the person picks one. */
 export default function IntakeForm({
   value,
   onChange,
   onSubmit,
-  submitLabel,
-  busy = false,
+  busy,
 }: {
   value: Intake;
   onChange: (intake: Intake) => void;
   onSubmit: (notes: string, doctorId: number) => void;
-  submitLabel: string;
-  busy?: boolean;
+  busy: boolean;
 }) {
   const [touched, setTouched] = useState(false);
   const suggested = value.notes.trim() ? suggestDoctors(value.notes, 2)[0] : undefined;
@@ -30,58 +26,58 @@ export default function IntakeForm({
 
   return (
     <form
-      className="sheet"
+      className="rounded-xl border bg-card p-5"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit(value.notes, selected);
       }}
     >
-      <div className="box">
-        <label htmlFor="notes" className="box-label">
-          1. Reason for your visit
-        </label>
-        <textarea
-          id="notes"
-          className="ruled typed"
-          rows={3}
-          value={value.notes}
-          maxLength={MAX_NOTES_LENGTH}
-          onChange={(event) => onChange({ ...value, notes: event.target.value })}
-          placeholder="My knee hurts when I climb stairs"
-        />
-      </div>
+      <label htmlFor="notes" className="block font-semibold">
+        What is bothering you? <span className="font-normal text-muted-foreground">(optional)</span>
+      </label>
+      <textarea
+        id="notes"
+        rows={3}
+        value={value.notes}
+        maxLength={MAX_NOTES_LENGTH}
+        onChange={(event) => onChange({ ...value, notes: event.target.value })}
+        placeholder="For example: a headache and fever since yesterday"
+        className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2"
+      />
 
-      <fieldset className="box">
-        <legend className="box-label">2. Who should ask the questions?</legend>
-        <div className="grid gap-x-6 sm:grid-cols-2">
+      <fieldset className="mt-4">
+        <legend className="font-semibold">Choose a specialist</legend>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {DOCTORS.map((doctor) => (
-            <label key={doctor.id} className="flex cursor-pointer items-start gap-3 py-2">
+            <label
+              key={doctor.id}
+              className="flex cursor-pointer items-center gap-3 rounded-lg border p-3 hover:border-primary has-checked:border-primary has-checked:bg-secondary has-focus-visible:outline-2 has-focus-visible:outline-ring"
+            >
               <input
                 type="radio"
                 name="specialist"
-                className="tick"
+                className="sr-only"
                 checked={selected === doctor.id}
                 onChange={() => {
                   setTouched(true);
                   onChange({ ...value, doctorId: doctor.id });
                 }}
               />
-              <span>
-                <span className="font-semibold">{doctor.specialist}</span>
-                {suggested?.id === doctor.id && <span className="typed ml-2 text-sm">suggested</span>}
-                <span className="block text-sm text-muted-foreground">{doctor.description}</span>
+              <SpecialtyIcon specialist={doctor.specialist} />
+              <span className="leading-tight">
+                <span className="block font-bold">{doctor.specialist}</span>
+                <span className="text-sm text-muted-foreground">
+                  {suggested?.id === doctor.id ? "Suggested for you" : doctor.description}
+                </span>
               </span>
             </label>
           ))}
         </div>
       </fieldset>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
-        <Button type="submit" size="lg" disabled={busy}>
-          {busy ? "Opening…" : submitLabel}
-        </Button>
-        <p className="text-sm text-muted-foreground">Free. You sign in so your notes stay yours.</p>
-      </div>
+      <Button type="submit" size="lg" className="mt-5" disabled={busy}>
+        {busy ? "Opening…" : "Start consultation"}
+      </Button>
     </form>
   );
 }

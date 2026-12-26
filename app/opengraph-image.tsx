@@ -7,7 +7,7 @@ export const contentType = "image/png";
 export default function OpenGraphImage() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", padding: 48, background: "#fbfcfa" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", padding: 48, background: "#f4f8fb" }}>
         <div
           style={{
             width: "100%",
@@ -15,14 +15,14 @@ export default function OpenGraphImage() {
             flexDirection: "column",
             justifyContent: "center",
             padding: 64,
-            border: "4px solid #0b5d4a",
-            borderTopWidth: 18,
-            color: "#0b5d4a",
+            background: "white",
+            borderLeft: "18px solid #0a62a9",
+            color: "#10243e",
           }}
         >
           <div style={{ fontSize: 36 }}>MediAssist</div>
-          <div style={{ fontSize: 72, marginTop: 24 }}>Fill this in before you see your doctor.</div>
-          <div style={{ fontSize: 34, marginTop: 40, color: "#2334ad" }}>
+          <div style={{ fontSize: 72, marginTop: 24 }}>Be ready for your doctor’s appointment</div>
+          <div style={{ fontSize: 34, marginTop: 40, color: "#0a62a9" }}>
             Free. Educational. Not a doctor.
           </div>
         </div>
