@@ -88,12 +88,14 @@ export default function Consult() {
     voiceRef.current = false;
     speech.stop();
     setEnding(true);
+    setSendError("");
     try {
       await api(`/api/sessions/${id}/report`, "POST");
       toast.success("Your summary is ready.");
       router.push("/dashboard");
     } catch (error) {
-      toast.error((error as Error).message);
+      setSendError((error as Error).message);
+      voiceRef.current = voice;
       setEnding(false);
     }
   }
@@ -215,7 +217,7 @@ export default function Consult() {
           )}
           <Button variant="secondary" onClick={finish} disabled={!used || sending || ending}>
             {ending && <Loader2 className="animate-spin" />}
-            End and get summary
+            {ending ? "Writing your summary, this can take a minute or two" : "End and get summary"}
           </Button>
         </>
       )}

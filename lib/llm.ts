@@ -4,8 +4,8 @@ export type ChatMessage = { role: "system" | "user" | "assistant"; content: stri
 
 const DEFAULT_MODELS = "nvidia/nemotron-3.5-lightning:free,google/gemma-4-31b-it:free,openrouter/free";
 
-// Three attempts have to fit inside the route's 60 second limit.
-const ATTEMPT_TIMEOUT_MS = 18_000;
+// Three attempts have to fit inside the calling route's maxDuration.
+const CHAT_TIMEOUT_MS = 18_000;
 
 /** Only models that OpenRouter does not charge for are ever sent. */
 export function freeModels(list = process.env.LLM_MODELS || DEFAULT_MODELS) {
@@ -25,7 +25,7 @@ export class LlmError extends Error {
   }
 }
 
-async function attempt(model: string, messages: ChatMessage[], maxTokens: number) {
+async function attempt(model: string, messages: ChatMessage[], maxTokens: number, timeoutMs: number) {
   let response: Response;
   let data;
   try {
@@ -41,7 +41,7 @@ async function attempt(model: string, messages: ChatMessage[], maxTokens: number
         max_tokens: maxTokens,
         reasoning: { effort: "low" },
       }),
-      signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) {
       throw new LlmError(`${response.status}: ${await response.text()}`, response.status);
@@ -57,12 +57,24 @@ async function attempt(model: string, messages: ChatMessage[], maxTokens: number
   return text.trim();
 }
 
-/** Tries each free model in turn, so one slow or busy model does not lose the message. */
-export async function complete(messages: ChatMessage[], maxTokens: number) {
+/**
+ * Tries each free model in turn, so one slow or busy model does not lose the message.
+ * A reply that `parse` rejects counts as a failure too.
+ */
+export async function complete<T = string>(
+  messages: ChatMessage[],
+  maxTokens: number,
+  { timeoutMs = CHAT_TIMEOUT_MS, parse = (text: string) => text as T } = {}
+): Promise<T> {
   let failure = new LlmError("No model configured", 500);
   for (const model of freeModels()) {
     try {
-      return await attempt(model, messages, maxTokens);
+      const text = await attempt(model, messages, maxTokens, timeoutMs);
+      try {
+        return parse(text);
+      } catch (error) {
+        throw new LlmError(`Unusable reply: ${error}`, 502);
+      }
     } catch (error) {
       failure = error as LlmError;
       console.error("LLM attempt failed", model, failure.message.slice(0, 500));

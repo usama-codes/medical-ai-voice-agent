@@ -5,7 +5,8 @@ import { normaliseReport, parseReport, reportPrompt, toTurns } from "@/lib/consu
 import { complete } from "@/lib/llm";
 import { fail, failFrom, findSession, getOwner, ownedBy, toConsultation } from "@/lib/server";
 
-export const maxDuration = 60;
+// Writing the whole summary takes far longer than a chat reply.
+export const maxDuration = 180;
 
 export async function POST(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -22,9 +23,10 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
     if (!turns.length) return fail(400, "There is nothing to summarise yet.");
 
     const { specialist } = toConsultation(row);
-    const report = parseReport(
-      await complete(reportPrompt(specialist, row.notes ?? "", turns), 2000)
-    );
+    const report = await complete(reportPrompt(specialist, row.notes ?? "", turns), 2000, {
+      timeoutMs: 55_000,
+      parse: parseReport,
+    });
     await db.update(SessionChatTable).set({ report }).where(ownedBy(id, owner.email));
     return NextResponse.json(report);
   } catch (error) {

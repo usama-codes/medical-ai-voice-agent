@@ -88,6 +88,17 @@ describe("model fallback", () => {
     expect(fetch).toHaveBeenCalledTimes(3);
   });
 
+  it("moves on when a reply cannot be parsed", async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(reply("Sorry, I cannot do that."))
+      .mockResolvedValueOnce(reply('{"summary":"Sore knee"}'));
+    vi.stubGlobal("fetch", fetch);
+    await expect(complete([], 10, { parse: parseReport })).resolves.toMatchObject({
+      summary: "Sore knee",
+    });
+  });
+
   it("stops at once when the key is rejected", async () => {
     const fetch = vi.fn().mockResolvedValue(new Response("bad key", { status: 401 }));
     vi.stubGlobal("fetch", fetch);
