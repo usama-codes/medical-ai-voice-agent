@@ -19,6 +19,16 @@ function recognitionConstructor(): (new () => Recognition) | undefined {
   return scope.SpeechRecognition ?? scope.webkitSpeechRecognition;
 }
 
+function voiceErrorMessage(code: string) {
+  const reasons: Record<string, string> = {
+    "not-allowed": "Microphone access is blocked for this site.",
+    "audio-capture": "No working microphone was found.",
+    network: "This browser could not reach its speech service. Chrome or Edge usually can.",
+    "service-not-allowed": "This browser has speech recognition turned off.",
+  };
+  return `${reasons[code] ?? "Voice input failed."} You can type instead. (${code})`;
+}
+
 /** Free speech input and output, provided by the browser itself. */
 export function useSpeech(onPhrase: (text: string) => void, onError: (message: string) => void) {
   const [supported, setSupported] = useState(false);
@@ -59,10 +69,8 @@ export function useSpeech(onPhrase: (text: string) => void, onError: (message: s
       }
     };
     session.onerror = (event) => {
-      if (event.error === "not-allowed") {
-        handlers.current.onError("Microphone access is blocked. You can type instead.");
-      } else if (event.error !== "aborted" && event.error !== "no-speech") {
-        handlers.current.onError("Voice input failed. You can type instead.");
+      if (event.error !== "aborted" && event.error !== "no-speech") {
+        handlers.current.onError(voiceErrorMessage(event.error));
       }
     };
     session.onend = () => {
