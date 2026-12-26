@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Mic, MicOff, Send, Volume2, VolumeX } from "lucide-react";
+import { Loader2, Mic, MicOff, Volume2, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 import ReportDialog from "@/components/ReportDialog";
+import SpecialtyIcon from "@/components/SpecialtyIcon";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import type { Consultation, Turn } from "@/lib/consultation";
@@ -95,7 +95,7 @@ export default function Consult() {
     setSendError("");
     try {
       await api(`/api/sessions/${id}/report`, "POST");
-      toast.success("Your summary is ready.");
+      toast.success("Your visit summary is ready.");
       router.push("/dashboard");
     } catch (error) {
       setSendError((error as Error).message);
@@ -120,76 +120,62 @@ export default function Consult() {
   const closed = Boolean(consultation.report);
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4">
-      <div className="flex items-center gap-4">
-        {consultation.image && (
-          <Image
-            src={consultation.image}
-            alt=""
-            width={64}
-            height={64}
-            className="size-16 rounded-full object-cover"
-          />
-        )}
-        <div className="flex-1">
-          <h1 className="text-xl font-bold">AI {consultation.specialist}</h1>
-          <p className="text-sm text-muted-foreground">
-            {used} of {TURNS_PER_SESSION} messages used
-          </p>
-        </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={toggleVoice}
-          aria-pressed={voice}
-          aria-label="Read replies aloud"
-        >
-          {voice ? <Volume2 /> : <VolumeX />}
-        </Button>
-      </div>
-
-      <p className="rounded-xl border bg-muted/50 p-3 text-sm">
-        This is an AI, not a doctor. Do not share names or other identifying details. In an emergency,
-        call your local emergency number.
-      </p>
-      <p className="text-sm text-muted-foreground">
-        MediAssist runs entirely on free services, so replies and summaries can sometimes be slow.
-      </p>
-
-      <div role="log" aria-live="polite" className="flex min-h-64 flex-col gap-3">
-        {turns.length === 0 && (
-          <p className="m-auto text-muted-foreground">Say what is troubling you to begin.</p>
-        )}
-        {turns.map((turn, index) => (
-          <p
-            key={index}
-            className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2 ${
-              turn.role === "user" ? "self-end bg-primary text-primary-foreground" : "self-start border bg-card"
-            }`}
+    <div className="mx-auto flex max-w-2xl flex-col gap-3">
+      <div className="overflow-hidden rounded-xl border bg-card">
+        <div className="flex items-center gap-3 border-b p-4">
+          <SpecialtyIcon specialist={consultation.specialist} />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl font-bold leading-tight">AI {consultation.specialist}</h1>
+            <p className="text-sm text-muted-foreground">
+              {used} of {TURNS_PER_SESSION} answers used
+            </p>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleVoice}
+            aria-pressed={voice}
+            aria-label="Read replies aloud"
           >
-            {turn.text}
-          </p>
-        ))}
-        {(speech.listening || speech.transcribing) && (
-          <p className="self-end text-sm italic text-muted-foreground">
-            {speech.listening ? "Listening… pause when you are done" : "Writing down what you said…"}
-          </p>
-        )}
-        {sending && <Loader2 className="size-5 animate-spin" aria-label="Waiting for a reply" />}
-        {sendError && (
-          <p role="alert" className="text-sm font-medium text-destructive">
-            {sendError}
-          </p>
-        )}
-        <div ref={end} />
-      </div>
+            {voice ? <Volume2 /> : <VolumeX />}
+          </Button>
+        </div>
 
-      {closed ? (
-        <ReportDialog consultation={consultation} />
-      ) : (
-        <>
+        <div role="log" aria-live="polite" className="flex min-h-72 flex-col gap-3 bg-surface p-4">
+          {turns.length === 0 && (
+            <p className="max-w-[85%] self-start rounded-xl rounded-bl-sm border bg-card px-4 py-2">
+              Hello. What is troubling you today?
+            </p>
+          )}
+          {turns.map((turn, index) => (
+            <p
+              key={index}
+              className={`max-w-[85%] whitespace-pre-wrap rounded-xl px-4 py-2 ${
+                turn.role === "user"
+                  ? "self-end rounded-br-sm bg-primary text-primary-foreground"
+                  : "self-start rounded-bl-sm border bg-card"
+              }`}
+            >
+              {turn.text}
+            </p>
+          ))}
+          {(speech.listening || speech.transcribing) && (
+            <p className="self-end text-sm italic text-muted-foreground">
+              {speech.listening ? "Listening… pause when you are done" : "Writing down what you said…"}
+            </p>
+          )}
+          {sending && <Loader2 className="size-5 animate-spin" aria-label="Waiting for a reply" />}
+          {sendError && (
+            <p role="alert" className="font-semibold text-destructive">
+              {sendError}
+            </p>
+          )}
+          <div ref={end} />
+        </div>
+
+        {!closed && (
           <form
-            className="flex gap-2"
+            className="flex gap-2 border-t p-3"
             onSubmit={(event) => {
               event.preventDefault();
               handsFree.current = false;
@@ -213,25 +199,35 @@ export default function Consult() {
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               maxLength={MAX_MESSAGE_LENGTH}
+              autoComplete="off"
               placeholder="Type your message"
               aria-label="Your message"
-              className="min-w-0 flex-1 rounded-xl border bg-background px-3"
+              className="min-w-0 flex-1 rounded-md border border-input bg-background px-3"
             />
-            <Button type="submit" size="icon" disabled={!draft.trim() || sending || ending} aria-label="Send">
-              <Send />
+            <Button type="submit" disabled={!draft.trim() || sending || ending}>
+              Send
             </Button>
           </form>
-          {!(voiceInput && speech.supported) && (
-            <p className="text-sm text-muted-foreground">
-              Voice input is not available right now. Typing works as usual.
-            </p>
-          )}
-          <Button variant="secondary" onClick={finish} disabled={!used || sending || ending}>
-            {ending && <Loader2 className="animate-spin" />}
-            {ending ? "Writing your summary, this can take a minute or two" : "End and get summary"}
-          </Button>
-        </>
+        )}
+      </div>
+
+      {!closed && !(voiceInput && speech.supported) && (
+        <p className="text-sm text-muted-foreground">
+          Voice input is not available right now. Typing works as usual.
+        </p>
       )}
+      {closed ? (
+        <ReportDialog consultation={consultation} />
+      ) : (
+        <Button variant="outline" size="lg" onClick={finish} disabled={!used || sending || ending}>
+          {ending && <Loader2 className="animate-spin" />}
+          {ending ? "Writing your summary, this can take a minute" : "End and get my summary"}
+        </Button>
+      )}
+      <p className="text-sm text-muted-foreground">
+        This is an AI, not a doctor. Leave out names and other identifying details. In an emergency,
+        call your local emergency number. Replies can be slow because this runs on free services.
+      </p>
     </div>
   );
 }

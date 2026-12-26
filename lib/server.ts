@@ -31,14 +31,12 @@ export async function findSession(sessionId: string, email: string) {
 }
 
 export function toConsultation(row: typeof SessionChatTable.$inferSelect): Consultation {
-  const doctor = (row.selectedDoctor ?? {}) as { specialist?: string; image?: string };
+  const doctor = (row.selectedDoctor ?? {}) as { specialist?: string };
   return {
     sessionId: row.sessionId,
     notes: row.notes ?? "",
     createdOn: row.createdOn ?? "",
     specialist: doctor.specialist ?? "General Physician",
-    // Older rows point at images that have since been replaced.
-    image: doctor.image?.replace(/\.png$/, ".webp") ?? null,
     conversation: toTurns(row.conversation),
     report: row.report ? normaliseReport(row.report) : null,
   };

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import Logo from "@/components/Logo";
+import EmergencyBar from "@/components/EmergencyBar";
 import SiteFooter from "@/components/SiteFooter";
+import SiteHeader from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -31,11 +31,8 @@ const sections = [
 export default function Privacy() {
   return (
     <>
-      <header className="border-b px-6 py-4">
-        <Link href="/">
-          <Logo />
-        </Link>
-      </header>
+      <EmergencyBar />
+      <SiteHeader />
       <main className="mx-auto max-w-2xl px-6 py-12">
         <h1 className="text-3xl font-bold">Privacy</h1>
         {sections.map(([heading, body]) => (
