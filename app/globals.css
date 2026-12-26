@@ -238,3 +238,36 @@
   }
 }
 
+
+/*
+ * Printing with a dialog open prints only the dialog. Without this the page behind
+ * it is printed too, and the fixed-position dialog repeats on every sheet.
+ */
+@media print {
+  body:has([role="dialog"]) > :not([role="dialog"]) {
+    display: none !important;
+  }
+
+  body [role="dialog"] {
+    position: static;
+    translate: 0 0 !important;
+    transform: none;
+    animation: none;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+    background: white;
+    color: black;
+  }
+
+  body [role="dialog"] * {
+    color: black !important;
+  }
+
+  body [role="dialog"] button {
+    display: none;
+  }
+}
