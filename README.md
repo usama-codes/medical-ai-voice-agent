@@ -32,6 +32,17 @@ Under heavy use the app asks people to try again later. It never needs a paid pl
 account on the free tier. Free services may log what they receive; the app tells users this.
 Without `GROQ_API_KEY`, text chat still works through OpenRouter and the microphone is hidden.
 
+## Problems and ideas
+
+If something doesn't work, or you have an idea, [open an issue](https://github.com/usama-codes/medical-ai-voice-agent/issues/new/choose).
+There's a short form for each, also linked from the footer of every page.
+
+- [Report a problem](https://github.com/usama-codes/medical-ai-voice-agent/issues/new?template=bug_report.yml)
+- [Suggest an idea](https://github.com/usama-codes/medical-ai-voice-agent/issues/new?template=suggestion.yml)
+- Anything that could expose someone's data: [report it privately](https://github.com/usama-codes/medical-ai-voice-agent/security/advisories/new)
+
+Issues are public, so leave out your symptoms and anything personal.
+
 ## Run it
 
 ```bash
